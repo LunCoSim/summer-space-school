@@ -1,0 +1,33 @@
+@import "lunco://ui/runtime_fonts.css";
+@import "lunco://ui/runtime_theme.css";
+#school-root { display:flex; flex-direction:column; width:100%; height:100%; padding:14px; row-gap:7px; background-color:var(--panel-background); border-width:1px; border-color:var(--panel-border); border-radius:10px; color:var(--text-color); font-family:"LunCo UI"; overflow:hidden; }
+#school-root #school-title { font-size:18px; font-weight:700; color:var(--accent-color); }
+#school-root #school-profile { font-size:10px; color:var(--muted-color); }
+#school-root text { font-size:12px; -bevy-line-break:word-boundary; }
+#school-root button { display:flex; flex-grow:1; flex-basis:0px; justify-content:center; align-items:center; padding:7px 4px; background-color:var(--button-background); border-width:1px; border-color:var(--panel-border); border-radius:5px; color:var(--text-color); }
+#school-root button:hover { background-color:var(--button-border); }
+#school-row-0 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-2 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-4 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-6 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-8 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-10 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-12 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-14 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-16 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+#school-row-18 { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+
+#school-stereo-row { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+
+#school-modal { display:flex; width:100%; height:100%; align-items:center; justify-content:center; background-color:rgba(0,0,0,0.55); }
+#school-modal #school-root { width:460px; height:420px; max-height:90%; }
+#school-setting-row-0 { display:flex; flex-direction:row; column-gap:6px; min-height:30px; }
+#school-setting-row-2 { display:flex; flex-direction:row; column-gap:6px; min-height:30px; }
+#school-setting-row-4 { display:flex; flex-direction:row; column-gap:6px; min-height:30px; }
+#school-setting-row-6 { display:flex; flex-direction:row; column-gap:6px; min-height:30px; }
+
+#school-modal #hud-settings-done { flex-grow:0; flex-shrink:0; flex-basis:auto; height:30px; min-height:30px; max-height:30px; }
+
+#school-main-camera-row { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }
+
+#school-photo-row { display:flex; flex-direction:row; column-gap:6px; min-height:28px; }

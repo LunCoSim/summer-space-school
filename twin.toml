@@ -1,0 +1,28 @@
+name = "SummerSpaceSchool"
+description = "Summer space school — Apollo 15 (Hadley Rille) traverse site on real LROC NAC DEM terrain."
+version = "0.1.0"
+
+[usd]
+default_scene = "sim/scenes/rover_workshop.usda"
+scenes = [
+    "sim/scenes/*.usda",
+    "sim/scenes/missions/*.usda",
+    "sim/scenes/tests/*.usda",
+]
+
+[settings]
+# Open the authored scene instead of restoring local .lunco/runtime edits.
+"usd.runtime_persistence" = false
+"ui.school_controls" = true
+"ui.school_hud_settings" = false
+
+[sysml]
+root = "sim/requirements/rover_mission.sysml"
+paths = ["sim/requirements"]
+
+[verification]
+[[verification.cases]]
+name = "SchoolRoverMission::missionSystems"
+scene = "sim/scenes/tests/rover_mission_systems.usda"
+script = "sim/scenarios/tests/rover_mission_systems.rhai"
+verdict_channel = "ROVER_MISSION_SYSTEMS"

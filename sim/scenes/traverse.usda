@@ -1,0 +1,701 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+)
+
+def Xform "Traverse" (
+    kind = "assembly"
+    prepend apiSchemas = ["LunCoCatalogAPI"]
+    prepend variantSets = "terrain"
+    variants = { string "terrain" = "apollo15" }
+)
+{
+    uniform bool lunco:spawnable = false
+    custom int lunco:anchor:body = 301
+    variantSet "terrain" = {
+        "apollo15" {
+            custom string lunco:description = "The 1000×1000 m event traverse (task §3.2): 100% real Apollo 15 LROC NAC DTM and a real 46.2 m impact crater. The rover starts on the open mare in the NW corner; the POI is on the crater floor and the base mast is the local link endpoint. Follow the authored 4 m-baseline route on the 199° SSW entry instead of driving the steeper direct line."
+            custom double lunco:anchor:lat = 26.0371
+            custom double lunco:anchor:lon = 3.6584
+            custom double lunco:time:epochJd = 2461302.91528
+            custom float lunco:sun:azimuthDeg = 95.0
+            custom float lunco:sun:elevationDeg = 8.5
+            over "Environment"
+            {
+                float lunco:env:exposureEv100 = 15.0
+                def DomeLight "AmbientFill"
+                {
+                    float inputs:intensity = 1000.0
+                    float inputs:exposure = 0.0
+                    color3f inputs:color = (0.550000011920929, 0.6000000238418579, 0.699999988079071)
+                    bool lunco:dome:skybox = false
+                }
+            }
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 26.0371
+                custom double lunco:anchor:lon = 3.6584
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/apollo15_dem@
+                    float lunco:layer:windowM = 1000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "Looks"
+            {
+                over "TerrainLook"
+                {
+                    over "Surface"
+                    {
+                        asset inputs:albedo_map = @terrain/apollo15/materials/textures/albedo.png@
+                        float inputs:weight_albedo = 1.0
+                        float inputs:micro_scale = 35.0
+                        float inputs:micro_bump = 0.014999999664723873
+                        float inputs:roughness = 0.8799999952316284
+                        asset inputs:normal_map = @terrain/apollo15/materials/textures/normal.png@
+                        float inputs:weight_normal = 0.5
+                        asset inputs:mineral_map = @terrain/apollo15/materials/textures/slope.png@
+                        float inputs:weight_mineral = 0.0
+                    }
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (150.0, -1967.26, 2.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (-380.0, -1917.8, -380.0)
+                rel programs = </Traverse/Route/Program>
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-8.46, 94.98, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (0.0, -1935.0, 0.0)
+                double3 xformOp:translate = (-420.0, -1775.0, -420.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (-395.0, -1918.687, -395.0)
+            }
+            def Scope "Route" (
+                prepend references = @../routes/apollo15_route.usda@</Route>
+            )
+            {
+                over "Program"
+                {
+                    rel inputs:subject = </Traverse/Rover>
+                }
+            }
+        }
+        "change4" {
+            custom string lunco:description = "The 2000×2000 m Chang'e-4 traverse: 100% real LROC NAC DTM of Von Kármán crater floor around Statio Tianhe — the farside, where Earth never rises and the base mast is the only link home. Rover starts on the northern plain beside the mast; the POI sits in a 13 m depression 1.2 km south. The gentle way in is 9.6° on the SE radial (bearing 135°); the N wall runs to 18.8°, and the naive straight line peaks at 19.0°. Study the map or drive it the hard way. Low WSW sun."
+            custom double lunco:anchor:lat = -45.4446
+            custom double lunco:anchor:lon = 177.5991
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 278.6000061035156
+            custom float lunco:sun:elevationDeg = 10.399999618530273
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = -45.4446
+                custom double lunco:anchor:lon = 177.5991
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/change4_dem@
+                    float lunco:layer:windowM = 2000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "Looks"
+            {
+                over "TerrainLook"
+                {
+                    over "Surface"
+                    {
+                        asset inputs:normal_map = @terrain/change4/materials/textures/normal.png@
+                        float inputs:weight_normal = 0.5
+                    }
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (240.0, -5947.2, 552.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (140.0, -5923.1, -660.0)
+                rel programs = </Traverse/Route/Program>
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-10.45, 278.57, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (140.0, -5922.5, -660.0)
+                double3 xformOp:translate = (138.0, -5916.1, -685.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (125.0, -5925.0, -675.0)
+            }
+            def Scope "Route" (
+                prepend references = @../routes/change4_route.usda@</Route>
+            )
+            {
+                over "Program"
+                {
+                    rel inputs:subject = </Traverse/Rover>
+                }
+            }
+        }
+        "apollo17" {
+            custom string lunco:description = "Apollo 17 Taurus-Littrow whole valley 2 km scene (2 m/px LROC NAC DTM). Rover starts near Challenger descent stage."
+            custom double lunco:anchor:lat = 20.1908
+            custom double lunco:anchor:lon = 30.7717
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 110.0
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 20.1908
+                custom double lunco:anchor:lon = 30.7717
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/apollo17@
+                    float lunco:layer:windowM = 2048.0
+                    int lunco:layer:targetRes = 1024
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (240.0, -2631.0, 552.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (140.0, -2625.0, -660.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 110.0, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (140.0, -2624.0, -660.0)
+                double3 xformOp:translate = (138.0, -2618.0, -685.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (125.0, -2626.0, -675.0)
+            }
+        }
+        "hyginus" {
+            custom string lunco:description = "Hyginus volcanic collapse crater and graben rille system (5 m/px NAC DTM)."
+            custom double lunco:anchor:lat = 7.75
+            custom double lunco:anchor:lon = 6.3
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 110.0
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 7.75
+                custom double lunco:anchor:lon = 6.3
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/hyginus@
+                    float lunco:layer:windowM = 2000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (240.0, -1256.6, 552.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (140.0, -1256.9, -660.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 110.0, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (140.0, -1255.0, -660.0)
+                double3 xformOp:translate = (138.0, -1249.0, -685.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (125.0, -1257.0, -675.0)
+            }
+        }
+        "inacaldera" {
+            custom string lunco:description = "Ina D-shaped volcanic caldera delicate terrain site (2 m/px NAC DTM)."
+            custom double lunco:anchor:lat = 18.65
+            custom double lunco:anchor:lon = 5.3
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 110.0
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 18.65
+                custom double lunco:anchor:lon = 5.3
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/inacaldera@
+                    float lunco:layer:windowM = 1000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (100.0, -324.0, 200.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (50.0, -323.7, -200.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 110.0, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (50.0, -322.0, -200.0)
+                double3 xformOp:translate = (48.0, -316.0, -225.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (40.0, -324.0, -210.0)
+            }
+        }
+        "ingeniipit" {
+            custom string lunco:description = "Mare Ingenii farside lava tube pit (2 m/px NAC DTM). Permanent Earth blackout site."
+            custom double lunco:anchor:lat = -35.95
+            custom double lunco:anchor:lon = 166.06
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 278.6000061035156
+            custom float lunco:sun:elevationDeg = 10.399999618530273
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = -35.95
+                custom double lunco:anchor:lon = 166.06
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/ingeniipit@
+                    float lunco:layer:windowM = 1000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (100.0, -3637.4, 200.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (50.0, -3631.8, -200.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-10.4, 278.6, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (50.0, -3630.0, -200.0)
+                double3 xformOp:translate = (48.0, -3624.0, -225.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (40.0, -3632.0, -210.0)
+            }
+        }
+        "lunokhod2" {
+            custom string lunco:description = "Lunokhod 2 39 km record traverse site in Le Monnier crater (5 m/px NAC DTM)."
+            custom double lunco:anchor:lat = 25.85
+            custom double lunco:anchor:lon = 30.45
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 110.0
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 25.85
+                custom double lunco:anchor:lon = 30.45
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/lunokhod2@
+                    float lunco:layer:windowM = 2000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (240.0, -2668.9, 552.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (140.0, -2677.2, -660.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 110.0, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (140.0, -2675.0, -660.0)
+                double3 xformOp:translate = (138.0, -2669.0, -685.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (125.0, -2678.0, -675.0)
+            }
+        }
+        "mariuspit01" {
+            custom string lunco:description = "Marius Hills volcanic dome field and skylight pit (4 m/px NAC DTM)."
+            custom double lunco:anchor:lat = 14.091
+            custom double lunco:anchor:lon = 303.229
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 110.0
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 14.091
+                custom double lunco:anchor:lon = 303.229
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/mariuspit01@
+                    float lunco:layer:windowM = 2000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (240.0, -1566.3, 552.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (140.0, -1537.6, -660.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 110.0, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (140.0, -1535.0, -660.0)
+                double3 xformOp:translate = (138.0, -1529.0, -685.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (125.0, -1538.0, -675.0)
+            }
+        }
+        "tranqpit1" {
+            custom string lunco:description = "Mare Tranquillitatis 100 m lava tube skylight pit (2 m/px NAC DTM)."
+            custom double lunco:anchor:lat = 8.3355
+            custom double lunco:anchor:lon = 33.2225
+            custom double lunco:time:epochJd = 2461006.25833
+            custom float lunco:sun:azimuthDeg = 110.0
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 8.3355
+                custom double lunco:anchor:lon = 33.2225
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/tranqpit1@
+                    float lunco:layer:windowM = 1000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (100.0, -788.8, 200.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (50.0, -783.5, -200.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 110.0, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (50.0, -781.0, -200.0)
+                double3 xformOp:translate = (48.0, -775.0, -225.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (40.0, -784.0, -210.0)
+            }
+        }
+        "vschroteri2" {
+            custom string lunco:description = "Vallis Schröteri lunar sinuous rille canyon (4 m/px NAC DTM)."
+            custom double lunco:anchor:lat = 25.28
+            custom double lunco:anchor:lon = 307.6
+            custom double lunco:time:epochJd = 2461012.909
+            custom float lunco:sun:azimuthDeg = 99.02999877929688
+            custom float lunco:sun:elevationDeg = 15.0
+            over "Terrain"
+            {
+                custom double lunco:anchor:lat = 25.28
+                custom double lunco:anchor:lon = 307.6
+                over "Ground"
+                {
+                    asset lunco:layer:demSource = @terrain/vschroteri2@
+                    float lunco:layer:windowM = 2000.0
+                    int lunco:layer:targetRes = 512
+                }
+            }
+            over "POI"
+            {
+                double3 xformOp:translate = (240.0, -1713.2, 552.0)
+            }
+            over "Rover"
+            {
+                double3 xformOp:translate = (725.0, -1588.5, -144.0)
+            }
+            over "Sun"
+            {
+                double3 xformOp:rotateXYZ = (-15.0, 99.03, 0.0)
+            }
+            over "Avatar"
+            {
+                double3 lunco:cameraLookAt = (725.0, -1586.1, -144.0)
+                double3 xformOp:translate = (723.0, -1580.1, -169.0)
+            }
+            over "Base"
+            {
+                double3 xformOp:translate = (125.0, -1542.0, -675.0)
+            }
+        }
+    }
+    def "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+        over "Moon"
+        {
+            over "OrbitView"
+            {
+                bool lunco:trajectory:userVisible = true
+            }
+        }
+        over "Earth"
+        {
+            over "OrbitView"
+            {
+                bool lunco:trajectory:userVisible = true
+            }
+        }
+    }
+    def Xform "Sky" (
+        prepend apiSchemas = ["LunCoProceduralSkyAPI", "MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </Traverse/Looks/StarfieldLook>
+    }
+    def LunCoEnvironment "Environment"
+    {
+    }
+    def Xform "Terrain" (
+        prepend apiSchemas = ["LunCoTerrainAPI", "MaterialBindingAPI"]
+    )
+    {
+        string lunco:assetMode = "layered"
+        bool lunco:terrain:horizonShadows = true
+        int lunco:terrain:horizonMapResolution = 512
+        rel material:binding = </Traverse/Looks/TerrainLook>
+        def Xform "Ground" (
+            prepend apiSchemas = ["LunCoTerrainLayerAPI"]
+        )
+        {
+            uniform token lunco:layer = "dem"
+            bool lunco:layer:lodViz = true
+            bool lunco:layer:colliderRing = true
+            int lunco:layer:colliderDepth = 9
+            int lunco:layer:colliderResolution = 65
+        }
+        def Xform "Overzoom" (
+            prepend apiSchemas = ["LunCoTerrainLayerAPI"]
+        )
+        {
+            uniform token lunco:layer = "overzoom"
+            float lunco:layer:amplitude = 0.012000000104308128
+            float lunco:layer:reliefScale = 4.0
+            float lunco:layer:maxFeature = 0.6499999761581421
+            float lunco:layer:minFeature = 0.18000000715255737
+            float lunco:layer:density = 0.8999999761581421
+            int lunco:layer:seed = 424242
+        }
+        def Xform "Rocks" (
+            prepend apiSchemas = ["LunCoTerrainLayerAPI"]
+        )
+        {
+            uniform token lunco:layer = "rocks"
+            float lunco:layer:density = 25.0
+            float lunco:layer:sizeMode = 0.6000000238418579
+            float lunco:layer:regionM = 300.0
+            int lunco:layer:seed = 777
+        }
+    }
+    def Scope "Looks"
+    {
+        def Material "TerrainLook"
+        {
+            token outputs:surface
+            token outputs:surface.connect = </Traverse/Looks/TerrainLook/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                token outputs:surface
+                uniform asset info:wesl:sourceAsset = @lunco://shaders/terrain_layered.wesl@
+                uniform asset info:wesl:vertexAsset = @lunco://shaders/terrain_geomorph.wesl@
+            }
+        }
+        def Material "StarfieldLook"
+        {
+            token outputs:surface
+            token outputs:surface.connect = </Traverse/Looks/StarfieldLook/Surface.outputs:surface>
+            def Shader "Surface"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                float inputs:star_density = 46.0
+                float inputs:dust_strength = 2.5999999046325684
+                token outputs:surface
+                uniform asset info:wesl:sourceAsset = @lunco://shaders/starfield.wesl@
+            }
+        }
+    }
+    def Xform "POI" (
+        prepend references = @lunco://markers/route_point.usda@</RoutePoint>
+    )
+    {
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        custom string lunco:label = "Point of Interest"
+        custom bool lunco:billboard = true
+        custom string lunco:billboard:text = "POI\n{lat:.5}, {lon:.5}\n{height:.1} m"
+        custom float lunco:billboard:offsetY = 4.5
+        over "Dome"
+        {
+            color3f[] primvars:displayColor = [(0.20000000298023224, 0.44999998807907104, 1.0)]
+        }
+        over "Looks"
+        {
+            over "Dome_Mat"
+            {
+                over "Surface"
+                {
+                    color3f inputs:emissiveColor = (0.20000000298023224, 0.800000011920929, 3.200000047683716)
+                }
+            }
+        }
+    }
+    def Xform "Rover" (
+        prepend references = @../rovers/lunokhod2.usda@</Lunokhod2>
+        variants = { string "variation" = "easy" }
+    )
+    {
+        string lunco:ui:surfaceId = "vessel-hud"
+        string lunco:ui:visibilityMode = "possessed"
+        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        custom bool lunco:billboard = true
+        custom string lunco:billboard:text = "Rover\n{lat:.5}, {lon:.5}\n{height:.1} m"
+        custom float lunco:billboard:offsetY = 3.0
+        over "Antenna" (
+            references = @lunco://components/comms/antenna.usda@</CommsAntenna>
+        )
+        {
+            over "YawHead"
+            {
+                over "DishGimbal"
+                {
+                    over "DishHead"
+                    {
+                        over "LinkAperture"
+                        {
+                            string lunco:link:class = "rover"
+                            double lunco:link:minElevationDeg = -30.0
+                            custom float outputs:link_base_range_m = 0.0
+                            custom float outputs:link_base_connected = 0.0
+                        }
+                    }
+                }
+            }
+        }
+        over "Electrical"
+        {
+            custom float inputs:link_range_m
+            float inputs:link_range_m.connect = </Traverse/Rover/Antenna/YawHead/DishGimbal/DishHead/LinkAperture.outputs:link_base_range_m>
+            custom float inputs:link_connected
+            float inputs:link_connected.connect = </Traverse/Rover/Antenna/YawHead/DishGimbal/DishHead/LinkAperture.outputs:link_base_connected>
+        }
+    }
+    def LunCoPolicy "TeleopPolicy"
+    {
+        uniform string lunco:policy:seam = "rbac.authorize"
+        uniform string lunco:policy:entry = "allow"
+        uniform bool lunco:policy:deterministic = true
+        asset info:sourceAsset = @twin://SummerSpaceSchool/sim/tutorials/teleop_policy.rhai@
+    }
+    def Xform "Base" (
+        prepend references = @lunco://structures/comms_mast.usda@</CommsMast>
+    )
+    {
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        custom string lunco:label = "Base Camp"
+        custom bool lunco:billboard = true
+        custom string lunco:billboard:text = "Base Camp\n{lat:.5}, {lon:.5}\n{height:.1} m"
+        custom float lunco:billboard:offsetY = 12.0
+    }
+    def "BearLakes" (
+        prepend references = @lunco://structures/ground_stations/bear_lakes.usda@
+    )
+    {
+        custom float lunco:billboard:offsetY = 1800.0
+        over "Marker"
+        {
+            float lunco:marker:angularSizeDeg = 0.2800000011920929
+        }
+    }
+    def "Ussuriysk" (
+        prepend references = @lunco://structures/ground_stations/ussuriysk.usda@
+    )
+    {
+        custom float lunco:billboard:offsetY = 1800.0
+        over "Marker"
+        {
+            float lunco:marker:angularSizeDeg = 0.2800000011920929
+        }
+    }
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+    def Camera "Avatar" (
+        prepend apiSchemas = ["LunCoCameraAPI", "LunCoAvatarAPI"]
+        references = @lunco://components/cameras/lunar_surface_camera.usda@</LunarSurfaceCamera>
+    )
+    {
+        uniform bool lunco:avatar = true
+        uniform token lunco:cameraMode = "freeflight"
+        float focalLength = 15.5
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        double3 lunco:cameraLookAt = (-340.0, -1930.0, -340.0)
+        double3 xformOp:translate = (-340.0, -1907.0, -340.0)
+        def "Controls" (
+            prepend references = @lunco://vessels/control_profiles.usda@</AvatarControls>
+        )
+        {
+        }
+    }
+}

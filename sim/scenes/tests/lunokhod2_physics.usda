@@ -1,0 +1,93 @@
+#usda 1.0
+(
+    defaultPrim = "Lunokhod2Physics"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# Deterministic flat-ground fixture for the Lunokhod 2 assembly.  The mission
+# scene still exercises the real DEM; this fixture isolates the vehicle load
+# path so a terrain-streaming problem cannot hide a detached part or a solver
+# instability.
+def Xform "Lunokhod2Physics" (
+    kind = "assembly"
+    prepend apiSchemas = ["LunCoEpochAPI"]
+)
+{
+    # Lunokhod-2 carries an antenna and a photovoltaic deck. Keep the fixture's
+    # environment authored so the Earth tracker and solar source are exercised
+    # from the same live celestial provider as the production rover assets.
+    double lunco:anchor:lat = 26.13
+    double lunco:anchor:lon = 3.63
+    double lunco:anchor:height = 0.0
+    int lunco:anchor:body = 301
+    double lunco:time:epochJd = 2461395.5
+
+    def "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+    }
+
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, -1, 0)
+        float physics:gravityMagnitude = 1.62
+    }
+
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+    }
+
+    def Scope "PhysicsMaterials"
+    {
+        def Material "Friction_1_0" (
+            prepend apiSchemas = ["PhysicsMaterialAPI"]
+        )
+        {
+            float physics:dynamicFriction = 1.0
+            float physics:staticFriction = 1.0
+        }
+    }
+
+    def Cube "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"]
+    )
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0, -0.5, 0)
+        double3 xformOp:scale = (200.0, 1.0, 200.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.4, 0.4, 0.45)]
+        bool physics:collisionEnabled = true
+        rel material:binding:physics = </Lunokhod2Physics/PhysicsMaterials/Friction_1_0>
+    }
+
+    def Xform "Rover" (
+        prepend references = @../../rovers/lunokhod2.usda@</Lunokhod2>
+        variants = {
+            string variation = "easy"
+        }
+    )
+    {
+        # Spawn high enough for a clean raycast/suspension settle, but low
+        # enough that the fixture remains a physically bounded load case.
+        double3 xformOp:translate = (0, 1.6, 0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Scope "Scenario"
+    {
+        custom string lunco:scenario = "lunokhod2-physics"
+
+        def Scope "Test" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/lunokhod2_physics.rhai@
+        }
+    }
+}

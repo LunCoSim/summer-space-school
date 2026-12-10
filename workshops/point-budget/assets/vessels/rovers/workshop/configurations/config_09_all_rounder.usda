@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "Config09AllRounder"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "Config09AllRounder" (
+    kind = "assembly"
+    doc = "All-Rounder, 55 points: high-torque drive 20 + cleated tires 10 + extended battery 15 + mapping camera 10. Basic rover systems are free."
+    prepend references = @lunco://vessels/rovers/workshop/drag/drag_rocker_climber.usda@</DragRockerClimber>
+)
+{
+    uniform bool lunco:spawnable = true
+
+    def Cube "ExtendedBattery"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (-0.58, 0.96, 0.18)
+        double3 xformOp:scale = (0.70, 0.42, 0.80)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.90, 0.62, 0.06)]
+        bool physics:collisionEnabled = false
+    }
+    def Cylinder "CameraMast"
+    {
+        uniform token axis = "Y"
+        double radius = 0.09
+        double height = 1.40
+        double3 xformOp:translate = (0.48, 1.35, 0.02)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.82, 0.82, 0.80)]
+        bool physics:collisionEnabled = false
+    }
+    def Cube "MappingCameraPod"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.48, 2.04, -0.12)
+        double3 xformOp:scale = (0.50, 0.34, 0.58)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.96, 0.72, 0.10)]
+        bool physics:collisionEnabled = false
+    }
+}

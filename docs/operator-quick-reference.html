@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rover Operator Quick Reference · LunCoSim Sandbox</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#151b24; --panel2:#1b2330; --line:#2a3442;
+  --ink:#e6edf3; --dim:#94a3b8; --dim2:#64748b;
+  --accent:#67e8f9; --accent2:#22d3ee;
+  --warn:#fbbf24; --danger:#f87171; --ok:#4ade80;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+
+/* ── header ────────────────────────────────────────── */
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+h1{margin:0 0 6px;font-size:27px;letter-spacing:-.02em}
+h1 span{color:var(--accent)}
+.sub{color:var(--dim);font-size:14px;margin:0}
+.sub code{font-family:var(--mono);color:var(--accent);font-size:13px}
+
+/* ── navigation ───────────────────────────────────── */
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 26px}
+nav a{
+  display:inline-block;padding:5px 11px;border:1px solid var(--line);border-radius:999px;
+  color:var(--dim);text-decoration:none;font-size:13px;background:var(--panel);
+}
+nav a:hover{color:var(--accent);border-color:var(--accent);background:var(--panel2)}
+
+/* ── sections ──────────────────────────────────────── */
+section{margin:0 0 30px;scroll-margin-top:16px}
+h2{
+  font-size:13px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);
+  margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);font-weight:600;
+}
+h3{font-size:14px;margin:18px 0 8px;color:var(--ink);font-weight:600}
+p{margin:0 0 10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:860px){.cols{grid-template-columns:1fr}}
+
+/* ── cards / tables ────────────────────────────────── */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:14px 16px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{
+  text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--dim2);font-weight:600;padding:0 8px 7px 0;border-bottom:1px solid var(--line);
+}
+td{padding:7px 8px 7px 0;border-bottom:1px solid rgba(42,52,66,.55);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td.k{white-space:nowrap;width:1%;padding-right:16px}
+
+kbd{
+  display:inline-block;font-family:var(--mono);font-size:12px;line-height:1.3;
+  padding:3px 7px;margin:1px 1px;border-radius:5px;
+  background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;
+  color:var(--ink);white-space:nowrap;
+}
+kbd.mouse{background:#10272c;border-color:#1f5f66;color:#a5f3fc}
+.ui{
+  font-family:var(--mono);font-size:12.5px;background:#0f2429;color:#a5f3fc;
+  padding:1px 6px;border-radius:4px;border:1px solid #1b464d;white-space:nowrap;
+}
+.path{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.plus{color:var(--dim2);padding:0 2px}
+
+/* ── steps ─────────────────────────────────────────── */
+ol.steps{counter-reset:s;list-style:none;margin:0;padding:0}
+ol.steps li{
+  counter-increment:s;position:relative;padding:8px 0 8px 38px;
+  border-bottom:1px solid rgba(42,52,66,.55);
+}
+ol.steps li:last-child{border-bottom:none}
+ol.steps li::before{
+  content:counter(s);position:absolute;left:0;top:8px;
+  width:24px;height:24px;border-radius:50%;
+  background:var(--panel2);border:1px solid var(--line);color:var(--accent);
+  font-family:var(--mono);font-size:12px;display:grid;place-items:center;
+}
+
+/* ── notes ─────────────────────────────────────────── */
+.note{
+  border-left:3px solid var(--accent2);background:rgba(34,211,238,.07);
+  padding:9px 13px;border-radius:0 6px 6px 0;font-size:13.5px;color:var(--dim);margin:10px 0;
+}
+.note.warn{border-color:var(--warn);background:rgba(251,191,36,.07)}
+.note.stop{border-color:var(--danger);background:rgba(248,113,113,.07)}
+.note b{color:var(--ink)}
+
+/* ── HUD diagram ──────────────────────────────────── */
+.hud{
+  position:relative;border:1px solid var(--line);border-radius:9px;background:
+    radial-gradient(120% 90% at 50% 15%, #13232a 0%, #0d1519 70%);
+  height:260px;overflow:hidden;margin:6px 0 12px;
+}
+.hud .horizon{position:absolute;left:0;right:0;top:52%;border-top:1px dashed #2a4249}
+.hud .label{position:absolute;font-size:11px;color:var(--dim2);letter-spacing:.08em}
+.hud .cluster{
+  position:absolute;bottom:16px;background:rgba(13,17,23,.92);border:1px solid var(--line);
+  border-radius:8px;padding:10px 13px;min-width:190px;
+}
+.hud .cluster.l{left:16px}
+.hud .cluster.r{right:16px;text-align:right}
+.hud .cap{font-size:10px;letter-spacing:.13em;color:var(--dim2);margin-bottom:4px}
+.hud .hero{font-family:var(--mono);font-size:27px;line-height:1.1;color:var(--ink)}
+.hud .hero small{font-size:12px;color:var(--dim);margin-left:3px}
+.hud .fine{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:5px}
+.hud .tilt{font-family:var(--mono);font-size:13px;color:var(--warn)}
+.hud .link{font-family:var(--mono);font-size:11.5px;color:var(--ok);margin-top:4px}
+.hud .callout{
+  position:absolute;font-size:11.5px;color:var(--accent);font-style:italic;
+}
+
+/* ── glossary ──────────────────────────────────────── */
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:7px}
+.gloss div{
+  background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13.5px;
+}
+.gloss b{font-family:var(--mono);color:var(--accent);font-size:12.5px;font-weight:600}
+.gloss span{display:block;color:var(--dim);margin-top:1px}
+
+/* ── rules ─────────────────────────────────────────── */
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:860px){.rules{grid-template-columns:1fr}}
+.rule{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 14px}
+.rule b{display:block;margin-bottom:4px}
+.rule p{margin:0;font-size:13.5px;color:var(--dim)}
+
+footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px;color:var(--dim2);font-size:13px}
+footer a{color:var(--accent);text-decoration:none}
+
+/* ── print ─────────────────────────────────────────── */
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel2:#ecfeff;--line:#cbd5e1;--ink:#0f172a;--dim:#475569;--dim2:#64748b;--accent:#0e7490;--accent2:#0891b2}
+  body{font-size:10.5pt}
+  nav,footer{display:none}
+  .wrap{max-width:none;padding:0}
+  section{break-inside:avoid;margin-bottom:16px}
+  .hud{background:#f8fafc;height:210px}
+  kbd{background:#f1f5f9}
+  kbd.mouse{background:#ecfeff;border-color:#67e8f9;color:#0e7490}
+  .ui{background:#ecfeff;border-color:#a5f3fc;color:#0e7490}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Rover Operator Quick Reference · <span>LunCoSim Sandbox</span></h1>
+  <p class="sub">Keep this tab open next to the simulator. It explains the program's interface,
+  labels and controls at a glance. App: <code>sandbox</code> — <code>sandbox.lunco.space</code> or <code>cargo run --release -p lunco-sandbox --bin sandbox</code>.</p>
+</header>
+
+<nav>
+  <a href="#start">Sequence</a>
+  <a href="#open">Opening a scene</a>
+  <a href="#keys">Keys</a>
+  <a href="#mouse">Mouse</a>
+  <a href="#hud">Instruments</a>
+  <a href="#auto">Autopilot &amp; route</a>
+  <a href="#time">Time</a>
+  <a href="#gloss">Glossary</a>
+  <a href="#rules">Operator rules</a>
+  <a href="#help">If something breaks</a>
+</nav>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="start">
+  <h2>Sequence — always in this order</h2>
+  <div class="cols">
+    <div class="card">
+      <ol class="steps">
+        <li>Make sure the <span class="ui">🎬 View</span> tab is active at the top right — that's the observe-and-drive mode. The <span class="ui">🏗 Build</span> tab is the scene editor; you don't need it yet.</li>
+        <li>Open the scene the instructor named: the <span class="ui">Scenarios</span> menu. Don't open other scenes — opening a scene resets the current one.</li>
+        <li>Look around with the free camera: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to fly, right mouse button + drag to look around, wheel to zoom.</li>
+        <li>Take control of the rover: <kbd class="mouse">LMB</kbd> on the rover itself in the 3D view. Instruments appear at the bottom — that means you're driving.</li>
+        <li>Check the instruments <b>before</b> you start: SPEED, TILT, ALT, COMMS (see the <a href="#hud" style="color:var(--accent)">diagram</a>).</li>
+        <li>Read the terrain around you, find a gentle line — and only then drive off.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="note"><b>How do I know I'm driving?</b> Two instrument panels appear at the bottom of the screen. Until they do, you are the "free camera", and <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move the camera, not the rover.</div>
+      <div class="note warn"><b>Keys not working?</b> Most likely the cursor is in a text field of some panel. The scene only receives the keyboard when focus is not in a panel: click an empty spot in the 3D view and try again.</div>
+      <div class="note"><b>Release the rover</b> — <kbd>Backspace</kbd>. The camera stays where it is, and control returns to you as an observer.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="open">
+  <h2>How to open a scene, tutorial or file</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0"><span class="ui">Scenarios</span> menu — the main entry point</h3>
+      <table>
+        <tr><td class="k"><span class="ui">🌍 &lt;twin name&gt;</span></td><td>Scenes of the project that is currently open. This is usually where the instructor's scene will be.</td></tr>
+        <tr><td class="k"><span class="ui">📚 Library</span></td><td>The simulator's own scene library.</td></tr>
+        <tr><td class="k"><span class="ui">🎓 Tutorials</span></td><td>Interactive tutorials. ✓ — already completed, 🎓 — not yet. Hover to see what it teaches.</td></tr>
+        <tr><td class="k"><span class="ui">🔄 Restart Scenario</span></td><td>Restart the current scene from scratch. The first thing to try if something goes wrong.</td></tr>
+        <tr><td class="k"><span class="ui">📦 Downloaded Twins</span></td><td>Projects downloaded from the server (appears in networked sessions).</td></tr>
+      </table>
+      <div class="note" style="margin-bottom:0">Hover over a scene name to see a description of the place.</div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="ui">File</span> menu — files from disk</h3>
+      <table>
+        <tr><td class="k"><span class="ui">Open File…</span> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>O</kbd></td><td>Open a single file.</td></tr>
+        <tr><td class="k"><span class="ui">Open Folder/Twin…</span></td><td>Open a project folder (twin). Its scenes and tutorials then appear in the <span class="ui">Scenarios</span> menu.</td></tr>
+        <tr><td class="k"><span class="ui">Open Recent Twin</span></td><td>Recent projects.</td></tr>
+        <tr><td class="k"><span class="ui">Open Recent File</span></td><td>Recent files.</td></tr>
+        <tr><td class="k"><span class="ui">Save</span> <kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></td><td>Save the active document.</td></tr>
+      </table>
+      <div class="note warn" style="margin-bottom:0"><b>In the browser version</b> (<span class="path">sandbox.lunco.space</span>) <span class="ui">Open Folder/Twin…</span> and the "recent" items are unavailable — the browser has no access to folders. Open scenes through the <span class="ui">Scenarios</span> menu.</div>
+    </div>
+  </div>
+  <div class="note"><b>Twin tutorials.</b> If the instructor has opened a project folder for you, its own tutorials (for example, the workshop track) load automatically and appear as a separate group under <span class="ui">Scenarios → 🎓 Tutorials</span>.</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="keys">
+  <h2>Keys — <span class="ui">🎬 View</span> mode</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0">Movement</h3>
+      <table>
+        <tr><th>Keys</th><th>What it does</th></tr>
+        <tr>
+          <td class="k"><kbd>W</kbd><kbd>S</kbd></td>
+          <td><b>Driving:</b> throttle forward / reverse.<br><span style="color:var(--dim)">Free camera: fly forward / back.</span></td>
+        </tr>
+        <tr>
+          <td class="k"><kbd>A</kbd><kbd>D</kbd></td>
+          <td><b>Driving:</b> steer left / right.<br><span style="color:var(--dim)">Free camera: fly left / right.</span></td>
+        </tr>
+        <tr><td class="k"><kbd>Space</kbd></td><td><b>Driving: brake.</b> Without a rover, the same key pauses the simulation.</td></tr>
+        <tr><td class="k"><kbd>Q</kbd> <kbd>E</kbd></td><td>Camera down / up.</td></tr>
+        <tr><td class="k"><kbd>Shift</kbd></td><td>Hold — the camera flies faster (×10).</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Control, camera, simulation</h3>
+      <table>
+        <tr><th>Keys</th><th>What it does</th></tr>
+        <tr><td class="k"><kbd>Backspace</kbd></td><td><b>Release the rover</b> — return to the free camera. Also cancels following an object.</td></tr>
+        <tr><td class="k"><kbd>F</kbd></td><td>Turn autopilot on / off for the rover you are controlling.</td></tr>
+        <tr><td class="k"><kbd>C</kbd></td><td>Switch to the next camera in the scene (external, first-person, etc.).</td></tr>
+        <tr><td class="k"><kbd>P</kbd></td><td>Pause / resume the simulation.</td></tr>
+        <tr><td class="k"><kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in / out.</td></tr>
+        <tr><td class="k"><kbd>Esc</kbd></td><td>Cancel the current action: drop the tool, clear the selection.</td></tr>
+        <tr><td class="k"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></td><td>Undo the last scene change.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note stop"><b>Don't mix up <kbd style="background:#2a1f1f">Space</kbd> and <kbd style="background:#2a1f1f">Backspace</kbd>.</b> Space is the brake (the rover stays yours). Backspace hands the rover back and switches to the camera.</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="mouse">
+  <h2>Mouse</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0">Object actions</h3>
+      <table>
+        <tr><td class="k"><kbd class="mouse">LMB</kbd> on a rover</td><td><b>Take control</b> — get behind the wheel.</td></tr>
+        <tr><td class="k"><kbd class="mouse">LMB</kbd> on an object</td><td>The camera starts following it.</td></tr>
+        <tr><td class="k"><kbd>Shift</kbd><span class="plus">+</span><kbd class="mouse">LMB</kbd></td><td>Select an object (you can select several in a row).</td></tr>
+        <tr><td class="k"><kbd>Alt</kbd><span class="plus">+</span><kbd class="mouse">LMB</kbd> on the ground</td><td><b>Place a route point</b> for the autopilot.</td></tr>
+        <tr><td class="k"><kbd class="mouse">RMB</kbd> on a point</td><td>Route point menu — delete.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Camera</h3>
+      <table>
+        <tr><td class="k"><kbd class="mouse">RMB</kbd> + drag</td><td>Orbit around the target / look around.</td></tr>
+        <tr><td class="k"><kbd class="mouse">MMB</kbd> + drag</td><td>Move the camera sideways (pan). Same as <kbd>Shift</kbd><span class="plus">+</span><kbd class="mouse">RMB</kbd>.</td></tr>
+        <tr><td class="k"><kbd class="mouse">wheel</kbd></td><td>Zoom in / out.</td></tr>
+      </table>
+      <div class="note" style="margin-bottom:0">LMB — left, RMB — right, MMB — middle (wheel button).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="hud">
+  <h2>Instruments: where to look</h2>
+  <p style="color:var(--dim);font-size:14px">The instruments appear <b>only while you are controlling a vehicle</b>. Two panels at the bottom of the screen, on either side of the center.</p>
+
+  <div class="hud">
+    <div class="horizon"></div>
+    <div class="label" style="left:16px;top:14px">3D scene view</div>
+
+    <div class="callout" style="left:20px;top:52px">↓ tilt and speed</div>
+    <div class="callout" style="right:20px;top:52px">navigation and comms ↓</div>
+
+    <div class="cluster l">
+      <div class="cap">ATTITUDE</div>
+      <div class="tilt">TILT ▮▮▮▮▯▯▯  12°</div>
+      <div class="hero">3.4<small>m/s</small></div>
+      <div class="fine">SPEED · R +7° · P −4°</div>
+    </div>
+
+    <div class="cluster r">
+      <div class="cap">Rover&nbsp;01</div>
+      <div class="hero">−412<small>m</small></div>
+      <div class="fine">ALT · 12.7°S 31.4°E · HDG 084°</div>
+      <div class="link">COMMS · LINK</div>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0">Bottom left — <span class="ui">ATTITUDE</span></h3>
+      <table>
+        <tr><td class="k"><b>TILT</b></td><td><b>The key number on a slope.</b> Total tilt from vertical, in degrees. This is what flips a rover onto its roof. The bar changes color: yellow — slipping begins, red — the rollover limit. The thresholds are calculated <b>for your specific rover</b> (track width, center-of-mass height, wheel grip), not "in general".</td></tr>
+        <tr><td class="k"><b>SPEED</b></td><td>Speed, in meters per second. The large number.</td></tr>
+        <tr><td class="k"><b>R</b> / <b>P</b></td><td>Roll (leaning sideways) and Pitch (nose up/down), in degrees.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Bottom right — <span class="ui">NAV + COMMS</span></h3>
+      <table>
+        <tr><td class="k">name at the top</td><td>Which vehicle you are driving.</td></tr>
+        <tr><td class="k"><b>ALT</b></td><td>Altitude, in meters. The large number.</td></tr>
+        <tr><td class="k">coordinates</td><td>Selenographic latitude and longitude. Required on every report screenshot. In scenes not tied to real terrain, meters E/N from the reference point are shown instead.</td></tr>
+        <tr><td class="k"><b>HDG</b></td><td>Heading in degrees: 0° is north, increasing clockwise through east.</td></tr>
+        <tr><td class="k"><b>COMMS</b></td><td>Link with Earth. <b>LINK</b> — link is up. <b>NO LINK · no line of sight — autonomy only</b> — Earth is not visible: manual commands <b>do not reach</b> the rover, only the autopilot works.</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="note warn"><b>Losing the link is not a bug.</b> At the bottom of a crater or behind high ground, Earth drops below the horizon, and the radio shadow is real: it is computed from the actual geometry, not "switched on by the script". Plan your route so the rover crosses stretches without a link on autopilot.</div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="auto">
+  <h2>Autopilot and route — the <span class="ui">Command Deck</span> panel</h2>
+  <div class="cols">
+    <div class="card">
+      <h3 style="margin-top:0">What it shows</h3>
+      <table>
+        <tr><td class="k"><span class="ui">Vessel</span></td><td>The selected vehicle. If empty — <span style="color:var(--dim)">"Select a vessel (Shift+click in the 3D view)"</span>.</td></tr>
+        <tr><td class="k"><span class="ui">Status</span></td><td><b>Driving (you)</b> — you are driving. <b>Free flight — click it to drive</b> — the rover is free.</td></tr>
+        <tr><td class="k"><span class="ui">Route</span></td><td>List of route points with coordinates. If empty — <span style="color:var(--dim)">"none — Alt+click the ground to add a checkpoint"</span>.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Buttons</h3>
+      <table>
+        <tr><td class="k"><span class="ui">🏁 Take control</span></td><td>Take the wheel of the selected vehicle.</td></tr>
+        <tr><td class="k"><span class="ui">Release control</span></td><td>Let go (same as <kbd>Backspace</kbd>).</td></tr>
+        <tr><td class="k"><span class="ui">Engage autopilot</span></td><td>Start the autopilot along the planned route.</td></tr>
+        <tr><td class="k"><span class="ui">Disengage autopilot</span></td><td>Turn the autopilot off.</td></tr>
+      </table>
+      <div class="note" style="margin-bottom:0">Quick way to plan a route: take the rover, then <kbd>Alt</kbd><span class="plus">+</span><kbd class="mouse">LMB</kbd> on the ground where you want to go — the points are numbered and joined by a line right in the 3D view.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="time">
+  <h2>Time</h2>
+  <div class="cols">
+    <div class="card">
+      <table>
+        <tr><td class="k"><span class="ui">⏸ / ▶</span></td><td>Button on the top bar: pause and resume. Same as the <kbd>P</kbd> key.</td></tr>
+        <tr><td class="k"><span class="ui">Time</span> menu</td><td>Simulation speed: <span class="ui">1x</span> <span class="ui">2x</span> <span class="ui">4x</span> <span class="ui">8x</span>.</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="note"><b>Up to 8×, the physics stays honest.</b> At these speeds the world really is computed faster with the same accuracy — at 4× the rover genuinely drives four times as fast. It's a normal way to "fast-forward" a long drive.</div>
+      <div class="note warn"><b>Speed up time only on autopilot.</b> Driving manually at 4×, you simply won't react to a slope in time. If you speed up time, hand the rover to the autopilot.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="gloss">
+  <h2>Glossary of interface labels</h2>
+  <div class="gloss">
+    <div><b>Scenarios</b><span>Scenes and scenarios</span></div>
+    <div><b>Tutorials</b><span>Interactive lessons</span></div>
+    <div><b>Restart Scenario</b><span>Restart the scene</span></div>
+    <div><b>Twin</b><span>Project / digital twin (a folder of scenes)</span></div>
+    <div><b>Library</b><span>Library of ready-made scenes</span></div>
+    <div><b>View</b><span>Observe-and-drive mode</span></div>
+    <div><b>Build</b><span>Scene-building mode</span></div>
+    <div><b>Vessel</b><span>Vehicle (rover, lander)</span></div>
+    <div><b>Possess / Take control</b><span>Take control</span></div>
+    <div><b>Release control</b><span>Give up control</span></div>
+    <div><b>Free flight</b><span>Free-flying camera</span></div>
+    <div><b>Waypoint / Checkpoint</b><span>Route point</span></div>
+    <div><b>Route</b><span>The path the rover follows</span></div>
+    <div><b>Autopilot</b><span>Automatic driving</span></div>
+    <div><b>Behaviour</b><span>Behavior program ("go there, then there")</span></div>
+    <div><b>Command Deck</b><span>Vehicle control panel</span></div>
+    <div><b>Inspector</b><span>Properties panel for the selected object</span></div>
+    <div><b>Spawn Palette</b><span>Palette of objects to place</span></div>
+    <div><b>Speed</b><span>How fast you are moving</span></div>
+    <div><b>Tilt</b><span>Tilt from vertical</span></div>
+    <div><b>Roll / Pitch</b><span>Sideways lean / nose up-down</span></div>
+    <div><b>Alt (Altitude)</b><span>Height</span></div>
+    <div><b>HDG (Heading)</b><span>Direction of travel</span></div>
+    <div><b>Comms / Link</b><span>Communication link</span></div>
+    <div><b>No line of sight</b><span>Earth not visible — no link</span></div>
+    <div><b>Slope</b><span>Steepness of the slope</span></div>
+    <div><b>Time</b><span>Simulation speed</span></div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="rules">
+  <h2>Three operator rules</h2>
+  <div class="rules">
+    <div class="rule">
+      <b>Trust the data, not the picture.</b>
+      <p>Shadows on the Moon deceive: a gentle slope in backlight looks like a cliff, and a cliff looks like flat ground. TILT doesn't lie.</p>
+    </div>
+    <div class="rule">
+      <b>Read the terrain first — then drive.</b>
+      <p>There is usually only one gentle way down. Take a steep section straight up or down the fall line: turning <i>across</i> the slope is what flips a rover.</p>
+    </div>
+    <div class="rule">
+      <b>Anything odd — stop.</b>
+      <p><kbd>Space</kbd>, check the instruments, call us. That's not losing: this is exactly how real operators work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<section id="help">
+  <h2>If something breaks</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Keys don't respond</b> — click an empty spot in the 3D view to take focus away from the panel, and try again.</li>
+      <li><b>Rover won't respond</b> — check COMMS. <span style="color:var(--dim)">NO LINK</span> = manual commands don't get through, autopilot only.</li>
+      <li><b>Rover flipped over</b> — in training scenes it rights itself. Wait a couple of seconds.</li>
+      <li><b>Everything's a mess</b> — <span class="ui">Scenarios → 🔄 Restart Scenario</span>.</li>
+      <li><b>Still stuck</b> — raise your hand (in person) or post in the school chat (online).</li>
+    </ol>
+  </div>
+  <div class="note"><b>You are working with an early version of a real open-source simulator.</b> Every bug you find goes into the project's work plan — thanks to you. Found something strange? Tell us — it's valuable.</div>
+</section>
+
+<footer>
+  The simulator is open-source and free: <a href="https://github.com/LunCoSim/lunco-sim">github.com/LunCoSim/lunco-sim</a> — you can install it at home.
+  Enjoyed it? Give it a star: that's your signature in the mission logbook. ·
+  Browser version: <a href="https://sandbox.lunco.space">sandbox.lunco.space</a> ·
+  Community: <a href="https://discord.gg/A6U3GdvQum">Discord</a>
+</footer>
+
+</div>
+</body>
+</html>

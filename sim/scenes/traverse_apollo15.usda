@@ -1,0 +1,56 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+    doc = "Apollo 15 / Hadley Rille, PINNED.\n\n    `traverse.usda` is the multi-site scene: one scenario over a `terrain`\n    variantSet, whose selection anyone can change (Inspector → Variants, or a\n    journaled SetVariantSelection from a peer). That is exactly right for the\n    site-neutral lessons — `route_check` and `ss2_follow_route` measure and\n    drive whatever route the active variant supplies.\n\n    It is wrong for a lesson that TEACHES a specific place. `ss1_the_site`,\n    `ss3_radio_shadow` and `ss4_scored_run` quote Apollo 15's own numbers — the\n    46.2 m crater, the 20.3 deg SSW radial on bearing 199, the low ESE sun that\n    throws the floor into shadow, a time budget tuned to a 1 km site. Run those\n    cards over Chang'e-4's gentler 2 km bowl and every one of them is a\n    confident lie, with no error anywhere to say so.\n\n    So they load THIS file instead. It references the scene and pins the\n    variant, which is the standard USD way to say 'this instance, that\n    variant' — the same USD variant mechanism used by the engine's scene\n    `drivetrain`. A variant selection authored on the referencing prim is\n    STRONGER than the referenced layer's own selection (LIVRPS), so this holds\n    no matter what the base file defaults to or what a user last picked.\n\n    Adding a site does NOT require a wrapper. Only pin when a lesson's\n    narration is site-specific."
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = { string "terrain" = "apollo15" }
+    prepend apiSchemas = ["LunCoEpochAPI"]
+)
+{
+    double lunco:time:epochJd = 2461302.91528
+    def "Avatar"
+    {
+        double3 lunco:cameraLookAt = (-380.0, -1917.0, -380.0)
+    }
+    over "Looks"
+    {
+        over "TerrainLook"
+        {
+            def "Surface"
+            {
+                float inputs:micro_bump = 0.0007999999797903001
+                float inputs:weight_normal = 1.0
+                color3f inputs:albedo = (0.12999999523162842, 0.12999999523162842, 0.12999999523162842)
+                float inputs:weight_albedo = 1.0
+                float inputs:macro_clump_scale = 8.0
+                float inputs:macro_bump = 0.003000000026077032
+                float inputs:roughness = 0.949999988079071
+                float inputs:rough_mix = 0.05000000074505806
+                float inputs:micro_scale = 20.0
+                float inputs:micro_albedo = 0.11999999731779099
+            }
+        }
+    }
+    over "Terrain"
+    {
+        def "Overzoom"
+        {
+            float lunco:layer:amplitude = 0.012000000104308128
+            float lunco:layer:density = 0.3499999940395355
+        }
+        def "Rocks"
+        {
+            float lunco:layer:density = 6.0
+            float lunco:layer:regionM = 0.0
+        }
+    }
+    def "Environment"
+    {
+        float lunco:env:exposureEv100 = 14.699999809265137
+    }
+}

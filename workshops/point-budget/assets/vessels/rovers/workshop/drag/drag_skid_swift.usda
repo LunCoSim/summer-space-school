@@ -1,0 +1,31 @@
+#usda 1.0
+(
+    defaultPrim = "DragSkidSwift"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "DragSkidSwift" (
+    kind = "assembly"
+    doc = "35-point Drag Skid Swift: the lightest four-wheel race profile with hard tires and modest torque."
+    prepend references = @lunco://vessels/rovers/workshop/competition_support_mobile.usda@</CompetitionSupportMobile>
+)
+{
+    uniform bool lunco:spawnable = true
+    float physics:mass = 650.0
+
+    over "Chassis"
+    {
+        color3f[] primvars:displayColor = [(0.05, 0.72, 0.88)]
+    }
+
+    over "Wheel_FL" (variants = { string tire = "hard" }) { }
+    over "Wheel_FR" (variants = { string tire = "hard" }) { }
+    over "Wheel_RL" (variants = { string tire = "hard" }) { }
+    over "Wheel_RR" (variants = { string tire = "hard" }) { }
+
+    over "Motor_FL" { float lunco:motor:stallTorque = 0.50 }
+    over "Motor_FR" { float lunco:motor:stallTorque = 0.50 }
+    over "Motor_RL" { float lunco:motor:stallTorque = 0.50 }
+    over "Motor_RR" { float lunco:motor:stallTorque = 0.50 }
+}

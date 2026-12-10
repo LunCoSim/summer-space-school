@@ -1,0 +1,220 @@
+#usda 1.0
+(
+    defaultPrim = "LunarShiftAcceptance"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+    doc = "End-to-end lunar shift acceptance: solar/battery power, motor thermal, autonomous traverse, occluded RF, science buffer, downlink, and an authored Rhai verdict."
+)
+
+def Xform "LunarShiftAcceptance" (
+    prepend references = @lunco://scenes/base/lunar_surface.usda@</LunarSurface>
+    kind = "assembly"
+    prepend apiSchemas = ["LunCoCatalogAPI", "LunCoEpochAPI"]
+)
+{
+    uniform bool lunco:spawnable = false
+    double lunco:anchor:lat = -85.0
+    double lunco:anchor:lon = 0.0
+    double lunco:anchor:height = 0.0
+    int lunco:anchor:body = 301
+    double lunco:time:epochJd = 2461395.5
+    def "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+    }
+    def Cube "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"]
+    )
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, -0.5, 0.0)
+        double3 xformOp:scale = (160.0, 1.0, 160.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.3400000035762787, 0.3199999928474426, 0.3100000023841858)]
+        bool physics:collisionEnabled = true
+        rel material:binding:physics = </LunarShiftAcceptance/PhysicsMaterials/Friction_1_0>
+        uniform token lunco:terrain:surfaceRole = "flat-site"
+    }
+    def Xform "Mast" (
+        prepend references = @lunco://structures/comms_mast.usda@</CommsMast>
+    )
+    {
+        double3 xformOp:translate = (0.0, 0.0, -20.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        over "Antenna" (
+            references = @lunco://components/comms/antenna_tracking.usda@</CommsAntenna>
+        )
+        {
+            over "AntennaTrackerController"
+            {
+                custom double inputs:target_mount_x
+                double inputs:target_mount_x.connect = </LunarShiftAcceptance/Mast/Antenna/Environment.outputs:earth_mount_x>
+                custom double inputs:target_mount_y
+                double inputs:target_mount_y.connect = </LunarShiftAcceptance/Mast/Antenna/Environment.outputs:earth_mount_y>
+                custom double inputs:target_mount_z
+                double inputs:target_mount_z.connect = </LunarShiftAcceptance/Mast/Antenna/Environment.outputs:earth_mount_z>
+            }
+        }
+    }
+    def Xform "Ridge" (
+        prepend references = @lunco://props/wall.usda@</Wall>
+    )
+    {
+        double3 xformOp:translate = (0.0, 15.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        over "Body"
+        {
+            double3 xformOp:scale = (8.0, 30.0, 1.0)
+            float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+            uniform bool lunco:occluder = true
+        }
+    }
+    def Xform "Rover" (
+        references = @../../rovers/school_skid_rover.usda@</SchoolSkidRover>
+        variants = { string "generation" = "solar"; string "power" = "battery"; string "thermal" = "basic" }
+    )
+    {
+        double3 xformOp:translate = (12.0, 1.1, 20.0)
+        double xformOp:rotateY = 90.0
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateY"]
+        uniform token lunco:telemetry:name = "power.battery_soc"
+        float inputs:science_active = 0.0
+        float inputs:radio_tx_active = 0.0
+        uniform bool lunco:telemetry = true
+        uniform token lunco:telemetry:port = "soc"
+        uniform token lunco:telemetry:unit = "1"
+        rel collection:components:includes
+        prepend rel collection:components:includes = [</LunarShiftAcceptance/Rover/ScienceCamera>, </LunarShiftAcceptance/Rover/TransmitterPower>]
+        float outputs:motor_fl_power
+        float outputs:motor_fl_power.connect = </LunarShiftAcceptance/Rover/Motor_FL.outputs:electrical_power>
+        float outputs:motor_fr_power
+        float outputs:motor_fr_power.connect = </LunarShiftAcceptance/Rover/Motor_FR.outputs:electrical_power>
+        float outputs:motor_rl_power
+        float outputs:motor_rl_power.connect = </LunarShiftAcceptance/Rover/Motor_RL.outputs:electrical_power>
+        float outputs:motor_rr_power
+        float outputs:motor_rr_power.connect = </LunarShiftAcceptance/Rover/Motor_RR.outputs:electrical_power>
+        float outputs:science_power
+        float outputs:science_power.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:power_draw_w>
+        float outputs:science_data_bps
+        float outputs:science_data_bps.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:data_rate_out_bps>
+        float outputs:transmitter_power
+        float outputs:transmitter_power.connect = </LunarShiftAcceptance/Rover/TransmitterPower.outputs:power_draw_w>
+        over "Battery"
+        {
+            float inputs:capacity = 10.0
+            float inputs:soc_init = 0.699999988079071
+        }
+        over "MotorThermalLeft"
+        {
+            uniform bool lunco:telemetry = true
+            uniform token lunco:telemetry:port = "temp_k"
+            uniform token lunco:telemetry:name = "thermal.motor_temp_left"
+            uniform token lunco:telemetry:unit = "K"
+            uniform string lunco:telemetry:description = "Left motor-bank temperature from electrical loss, thermal mass, and radiator balance."
+        }
+        over "SolarPanel"
+        {
+            custom double inputs:irradiance = 150.0
+        }
+        def Xform "ScienceCamera" (
+            prepend references = @lunco://components/payload/science_camera.usda@</ScienceCamera>
+        )
+        {
+            double3 xformOp:translate = (0.0, 1.25, -1.1)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            float inputs:p_active_w = 120.0
+            float inputs:data_rate_mbps = 4.0
+            float inputs:active
+            float inputs:active.connect = </LunarShiftAcceptance/Rover.inputs:science_active>
+            custom token connectors:p
+            token connectors:p.connect = </LunarShiftAcceptance/Rover/Battery.connectors:p>
+        }
+        def Scope "TransmitterPower" (
+            prepend references = @lunco://components/comms/transmitter_power.usda@</TransmitterPower>
+        )
+        {
+            float inputs:p_rf_w = 50.0
+            float inputs:tx_active
+            float inputs:tx_active.connect = </LunarShiftAcceptance/Rover.inputs:radio_tx_active>
+            custom token connectors:p
+            token connectors:p.connect = </LunarShiftAcceptance/Rover/Battery.connectors:p>
+        }
+        over "Comms" (
+            prepend references = @lunco://components/comms/radio.usda@</CommsRadio>
+        )
+        {
+            over "YawHead"
+            {
+                over "DishGimbal"
+                {
+                    over "DishHead"
+                    {
+                        over "LinkAperture"
+                        {
+                            string lunco:link:class = "rover"
+                            double lunco:link:minElevationDeg = -10.0
+                            double lunco:link:maxRangeM = 1000.0
+                            float inputs:rate_efficiency = 0.10000000149011612
+                            float inputs:buffer_capacity_bits = 20000000.0
+                            uniform bool lunco:telemetry = true
+                            uniform token lunco:telemetry:port = "rate_bps"
+                            uniform token lunco:telemetry:name = "comms.downlink_rate"
+                            uniform token lunco:telemetry:unit = "bit/s"
+                            rel lunco:telemetry:target = </LunarShiftAcceptance/Rover/Comms/YawHead/DishGimbal/DishHead/LinkAperture>
+                            float inputs:link_range_m
+                            float inputs:link_range_m.connect = </LunarShiftAcceptance/Rover/Comms/YawHead/DishGimbal/DishHead/LinkAperture.outputs:link_base_range_m>
+                            float inputs:link_connected
+                            float inputs:link_connected.connect = </LunarShiftAcceptance/Rover/Comms/YawHead/DishGimbal/DishHead/LinkAperture.outputs:link_base_connected>
+                            float inputs:data_in_bps
+                            float inputs:data_in_bps.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:data_rate_out_bps>
+                            custom double inputs:tx_power_w
+                            double inputs:tx_power_w.connect = </LunarShiftAcceptance/Rover/TransmitterPower.outputs:available_rf_power_w>
+                        }
+                    }
+                }
+            }
+        }
+        def Scope "MobilityTelemetry" (
+            prepend apiSchemas = ["LunCoTelemetryAPI"]
+        )
+        {
+            bool lunco:telemetry = true
+            string lunco:telemetry:port = "speed"
+            string lunco:telemetry:name = "mobility.speed"
+            string lunco:telemetry:unit = "m/s"
+            rel lunco:telemetry:target = </LunarShiftAcceptance/Rover>
+        }
+    }
+    def Scope "Scenario"
+    {
+        custom string lunco:scenario = "lunar-shift-acceptance"
+        def Scope "Mission" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/missions/lunar_shift.rhai@
+            custom float lunco:param:target_x = 0.0
+            custom float lunco:param:target_z = 20.0
+            custom float lunco:param:science_seconds = 3.0
+            custom float lunco:param:max_wait_seconds = 30.0
+        }
+    }
+    over "Sun"
+    {
+        double3 xformOp:rotateXYZ = (-15.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+    def Camera "Avatar" (
+        prepend apiSchemas = ["LunCoCameraAPI", "LunCoAvatarAPI"]
+    )
+    {
+        uniform bool lunco:avatar = true
+        uniform token lunco:cameraMode = "freeflight"
+        float focalLength = 15.5
+        double3 lunco:cameraLookAt = (3.0, 1.5, 8.0)
+        double3 xformOp:translate = (45.0, 22.0, 28.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "Lunokhod2AntennaMountNegative"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# Deliberately broken host fixture. The shared component has no default root
+# transform, so a host that omits its deck mount must remain visibly invalid.
+def Xform "Lunokhod2AntennaMountNegative"
+{
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+    }
+
+    def Cube "Rover" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
+    )
+    {
+        float physics:mass = 10.0
+        bool physics:rigidBodyEnabled = false
+
+        def Xform "Antenna" (
+            prepend references = @lunco://components/comms/antenna.usda@</CommsAntenna>
+        )
+        {
+        }
+    }
+
+    def Scope "Scenario"
+    {
+        custom string lunco:scenario = "lunokhod2-antenna-mount-negative"
+
+        def Scope "Test" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/lunokhod2_antenna_mount_negative.rhai@
+        }
+    }
+}

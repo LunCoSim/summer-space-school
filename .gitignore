@@ -1,0 +1,19 @@
+# Generated terrain — never committed. Reproduce with scripts/fetch_territory.sh
+# (or `cargo run -p lunco-assets -- download|process --twin .` from a LunCoSim
+# source checkout). Processed terrain lands in .cache/terrain/<site>/, which is
+# where the scenes' demSource (@terrain/<site>@) resolves. Raw upstream products
+# marked `shared = true` go to the global pool (~/.cache/lunco/sources/).
+/.cache/
+
+# Machine-local settings (see .env.example) and per-project LunCoSim state
+/.env
+.lunco/
+
+# Build and release output
+/dist/
+*.zip
+*.tiff
+
+# Media — kept out of the repo; host recordings/screenshots externally
+*.mp4
+*.png

@@ -1,0 +1,18 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+    doc = """Vallis Schröteri Sinuous Rille Canyon (4 m/px LROC NAC DTM), PINNED.
+
+    References the multi-site traverse.usda scene and pins the 'vschroteri2' terrain variant."""
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = {
+        string terrain = "vschroteri2"
+    }
+)
+{
+}

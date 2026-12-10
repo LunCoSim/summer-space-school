@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "Config05Mapper"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "Config05Mapper" (
+    kind = "assembly"
+    doc = "Mapper, 35 points: mapping camera 10 + equipment mast 10 + extended battery 15. Basic rover systems are free."
+    prepend references = @lunco://vessels/rovers/workshop/drag/drag_rocker_balanced.usda@</DragRockerBalanced>
+)
+{
+    uniform bool lunco:spawnable = true
+
+    def Cube "ExtendedBattery"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (-0.58, 0.94, 0.18)
+        double3 xformOp:scale = (0.68, 0.40, 0.78)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.12, 0.34, 0.88)]
+        bool physics:collisionEnabled = false
+    }
+    def Cylinder "CameraMast"
+    {
+        uniform token axis = "Y"
+        double radius = 0.09
+        double height = 1.55
+        double3 xformOp:translate = (0.42, 1.42, 0.05)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.78, 0.82, 0.88)]
+        bool physics:collisionEnabled = false
+    }
+    def Cube "MappingCameraPod"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.42, 2.18, -0.12)
+        double3 xformOp:scale = (0.52, 0.36, 0.60)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.10, 0.26, 0.70)]
+        bool physics:collisionEnabled = false
+    }
+}

@@ -1,0 +1,52 @@
+<template>
+<property name="status">PREPARING</property>
+  <node id="school-root">
+    <text id="school-title">ROVER MISSION LAB</text>
+    <text id="school-profile">100 MB TEACHING RECORDER · LIVE SIMULATION</text>
+    <text id="school-status">{status}</text>
+    <node id="school-main-camera-row"><button id="school-view-home" on_press="runtime_ui_authored_action" tag:action="school.view_home"><text>Main view home</text></button><button id="school-view-follow" on_press="runtime_ui_authored_action" tag:action="school.view_follow"><text>Outside follow</text></button></node>
+    <node id="school-row-0">
+      <button id="school-drive" on_press="runtime_ui_authored_action" tag:action="school.drive"><text>Drive / take control</text></button>
+      <button id="school-science" on_press="runtime_ui_authored_action" tag:action="school.science"><text>Science cameras on/off</text></button>
+    </node>
+    <node id="school-row-2">
+      <button id="school-transmit" on_press="runtime_ui_authored_action" tag:action="school.transmit"><text>Transmit / quiet</text></button>
+      <button id="school-payload" on_press="runtime_ui_authored_action" tag:action="school.payload"><text>Payload power</text></button>
+    </node>
+    <node id="school-row-4">
+      <button id="school-pan_left" on_press="runtime_ui_authored_action" tag:action="school.pan_left"><text>Pan left 30°</text></button>
+      <button id="school-pan_right" on_press="runtime_ui_authored_action" tag:action="school.pan_right"><text>Pan right 30°</text></button>
+    </node>
+    <node id="school-row-6">
+      <button id="school-tilt_up" on_press="runtime_ui_authored_action" tag:action="school.tilt_up"><text>Tilt up 30°</text></button>
+      <button id="school-tilt_down" on_press="runtime_ui_authored_action" tag:action="school.tilt_down"><text>Tilt down 30°</text></button>
+    </node>
+    <node id="school-row-8">
+      <button id="school-invert" on_press="runtime_ui_authored_action" tag:action="school.invert"><text>Invert camera</text></button>
+      <button id="school-home" on_press="runtime_ui_authored_action" tag:action="school.home"><text>Camera home</text></button>
+    </node>
+    <node id="school-row-10">
+      <button id="school-feed_mast" on_press="runtime_ui_authored_action" tag:action="school.feed_mast"><text>Mast view</text></button>
+      <button id="school-feed_front" on_press="runtime_ui_authored_action" tag:action="school.feed_front"><text>Front hazard</text></button>
+    </node>
+    <node id="school-stereo-row"><button id="school-stereo" on_press="runtime_ui_authored_action" tag:action="school.stereo"><text>Stereo left + right</text></button><button id="school-new-view" on_press="runtime_ui_authored_action" tag:action="school.new_view"><text>+ Camera window</text></button></node>
+    <node id="school-row-12">
+      <button id="school-feed_rear" on_press="runtime_ui_authored_action" tag:action="school.feed_rear"><text>Rear hazard</text></button>
+      <button id="school-feed_close" on_press="runtime_ui_authored_action" tag:action="school.feed_close"><text>Close feed</text></button>
+    </node>
+    <node id="school-photo-row"><button id="school-photo" on_press="runtime_ui_authored_action" tag:action="school.photo"><text>Take survey photo</text></button><button id="school-photo-finish" on_press="runtime_ui_authored_action" tag:action="school.photo_finish"><text>Finish survey</text></button></node>
+    <node id="school-row-14">
+      <button id="school-trial_start" on_press="runtime_ui_authored_action" tag:action="school.trial_start"><text>Begin attempt</text></button>
+      <button id="school-trial_finish" on_press="runtime_ui_authored_action" tag:action="school.trial_finish"><text>Finish attempt</text></button>
+    </node>
+    <node id="school-row-16">
+      <button id="school-intro" on_press="runtime_ui_authored_action" tag:action="school.intro"><text>Next demo step</text></button>
+      <button id="school-engineering" on_press="runtime_ui_authored_action" tag:action="school.engineering"><text>Systems cutaway</text></button>
+    </node>
+    <node id="school-row-18">
+      <button id="school-hazards" on_press="runtime_ui_authored_action" tag:action="school.hazards"><text>Hazard cameras on/off</text></button>
+      <button id="school-radiation" on_press="runtime_ui_authored_action" tag:action="school.radiation"><text>Exposure step</text></button>
+    </node>
+
+  </node>
+</template>

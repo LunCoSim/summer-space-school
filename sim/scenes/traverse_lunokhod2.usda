@@ -1,0 +1,29 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+    doc = """Lunokhod 2 / Le Monnier Crater 39 km record traverse (5 m/px DTM), PINNED.
+
+    References the multi-site traverse.usda scene and pins the 'lunokhod2' terrain variant."""
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = {
+        string terrain = "lunokhod2"
+    }
+)
+{
+    # Keep an authored parent spec for the referenced rover so the wrapper can
+    # carry this site's vehicle variation and initial orientation. Route editing
+    # authors `/Traverse/Route` at the scene level; it does not add behavior to
+    # the reusable rover.
+    over "Rover" (variants = { string variation = "easy" })
+    {
+        # Lunokhod2's authored forward axis is -Z. Face its initial vehicle
+        # toward the Le Monnier POI; subsequent waypoint headings belong to the
+        # rover controller rather than to the scene layer.
+        double3 xformOp:rotateXYZ = (0.0, -175.28, 0.0)
+    }
+}

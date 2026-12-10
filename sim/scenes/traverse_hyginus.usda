@@ -1,0 +1,18 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+    doc = """Hyginus Crater & Graben Chain (5 m/px LROC NAC DTM), PINNED.
+
+    References the multi-site traverse.usda scene and pins the 'hyginus' terrain variant."""
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = {
+        string terrain = "hyginus"
+    }
+)
+{
+}

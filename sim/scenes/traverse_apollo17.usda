@@ -1,0 +1,18 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+    doc = """Apollo 17 / Taurus-Littrow whole valley (2 m/px LROC NAC DTM), PINNED.
+
+    References the multi-site traverse.usda scene and pins the 'apollo17' terrain variant."""
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = {
+        string terrain = "apollo17"
+    }
+)
+{
+}

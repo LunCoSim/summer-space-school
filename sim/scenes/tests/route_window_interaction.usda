@@ -1,0 +1,21 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# The interaction acceptance runs against the pinned Apollo 15 teaching scene,
+# including its real rover, referenced route plan, terrain, and HUD contract.
+def Xform "Traverse" (
+    prepend references = @../traverse_apollo15.usda@</Traverse>
+)
+{
+    def Scope "RouteWindowInteraction" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @lunco://scenarios/tests/route_window_interaction.rhai@
+    }
+}

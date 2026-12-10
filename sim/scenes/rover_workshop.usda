@@ -1,0 +1,240 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+    doc = "Rover Mission Lab for students. Real Apollo 15 terrain and powered rover; explicitly reduced 100 MB recorder and a local teaching screen make short classroom resource decisions visible. Goal: collect and deliver 20 MB, compare two attempts, change one operational choice. Radiation exposure is prescribed, not a forecast."
+)
+
+def Xform "Traverse" (
+    references = @./traverse_apollo15.usda@</Traverse>
+)
+{
+    over "Route"
+    {
+        token visibility = "inherited"
+        over "W0"
+        {
+            bool lunco:billboard = true
+            string lunco:billboard:text = "W0 · START"
+            float lunco:billboard:fadeEnd = 2000.0
+            over "Dome"
+            {
+                token visibility = "inherited"
+                double radius = 0.35
+                double3 xformOp:translate = (0.0, 0.35, 0.0)
+            }
+        }
+        over "W1"
+        {
+            bool lunco:billboard = true
+            string lunco:billboard:text = "W1 · RIDGE"
+            float lunco:billboard:fadeEnd = 2000.0
+            over "Dome"
+            {
+                token visibility = "inherited"
+                double radius = 0.35
+                double3 xformOp:translate = (0.0, 0.35, 0.0)
+            }
+        }
+        over "W2"
+        {
+            bool lunco:billboard = true
+            string lunco:billboard:text = "W2 · SURVEY"
+            float lunco:billboard:fadeEnd = 2000.0
+            over "Dome"
+            {
+                token visibility = "inherited"
+                double radius = 0.35
+                double3 xformOp:translate = (0.0, 0.35, 0.0)
+            }
+        }
+        over "W3"
+        {
+            bool lunco:billboard = true
+            string lunco:billboard:text = "W3 · RETURN"
+            float lunco:billboard:fadeEnd = 2000.0
+            over "Dome"
+            {
+                token visibility = "inherited"
+                double radius = 0.35
+                double3 xformOp:translate = (0.0, 0.35, 0.0)
+            }
+        }
+        over "W4"
+        {
+            bool lunco:billboard = true
+            string lunco:billboard:text = "W4 · DESTINATION"
+            float lunco:billboard:fadeEnd = 2000.0
+            over "Dome"
+            {
+                token visibility = "inherited"
+                double radius = 0.35
+                double3 xformOp:translate = (0.0, 0.35, 0.0)
+            }
+        }
+    }
+    over "Rover" (
+        prepend apiSchemas = ["LunCoUiSchemaAPI"]
+    )
+    {
+        custom bool lunco:billboard = false
+        string lunco:ui:surfaceId = "vessel-hud"
+        string lunco:ui:visibilityMode = "possessed"
+        over "Recorder"
+        {
+            custom double parameters:capacity_gb = 0.1
+        }
+        over "Electrical" (
+            prepend apiSchemas = ["LunCoUiSchemaAPI"]
+        )
+        {
+            custom double inputs:science_request = 0.0
+            custom double inputs:transmit_request = 1.0
+            string lunco:ui:surfaceId = "school-rover"
+            string lunco:ui:visibilityMode = "always"
+        }
+        over "Antenna"
+        {
+            over "YawHead"
+            {
+                over "DishGimbal"
+                {
+                    over "DishHead"
+                    {
+                        over "LinkAperture"
+                        {
+                            over "LinkBeam"
+                            {
+                                token visibility = "invisible"
+                                over "Up"
+                                {
+                                    over "Driver"
+                                    {
+                                        custom float lunco:param:mode = 2.0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    over "Base"
+    {
+        custom bool lunco:billboard = false
+        over "Antenna"
+        {
+            over "YawHead"
+            {
+                over "DishGimbal"
+                {
+                    over "DishHead"
+                    {
+                        over "LinkAperture"
+                        {
+                            over "LinkBeam"
+                            {
+                                token visibility = "invisible"
+                                over "Up"
+                                {
+                                    over "Driver"
+                                    {
+                                        custom float lunco:param:mode = 2.0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    over "POI"
+    {
+        bool lunco:billboard = false
+        over "Dome"
+        {
+            token visibility = "invisible"
+        }
+    }
+    def Xform "TeachingScreen" (
+        prepend references = @lunco://props/wall.usda@</Wall>
+        doc = "Optional 6 x 3.6 x 0.6 m teaching prop, hidden at startup. Blocks the real local-base radio sight line. Enable in HUD settings or demo step 3; drive north beyond z=-367 m, then around its edge for recovery. Not rover or Apollo hardware."
+        active = false
+        prepend apiSchemas = ["LunCoBillboardAPI"]
+    )
+    {
+        custom double3 xformOp:translate = (-380.0, -1916.4, -368.0)
+        custom double3 xformOp:scale = (0.75, 0.9, 0.6)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        bool lunco:billboard = true
+        string lunco:billboard:text = "TEACHING SCREEN\nBlocks the local base link"
+        float lunco:billboard:offsetY = 2.200000047683716
+        float lunco:billboard:fadeEnd = 45.0
+    }
+    over "Avatar"
+    {
+        double3 xformOp:translate = (-384.8, -1914.4, -386.0)
+        double3 lunco:cameraLookAt = (-380.0, -1916.6, -380.0)
+    }
+    def Scope "Workshop"
+    {
+        def Scope "Program" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/rover_workshop.rhai@
+        }
+        def Scope "HudSettings" (
+            prepend apiSchemas = ["LunCoUiSchemaAPI"]
+        )
+        {
+            string lunco:ui:surfaceId = "school-hud-settings"
+            string lunco:ui:visibilityMode = "always"
+        }
+        def Scope "HudButton" (
+            prepend apiSchemas = ["LunCoUiSchemaAPI"]
+        )
+        {
+            string lunco:ui:surfaceId = "school-hud-button"
+            string lunco:ui:visibilityMode = "always"
+        }
+    }
+    def Camera "WorkshopView" (
+        prepend references = @lunco://components/cameras/visual_review_camera.usda@</VisualReviewCamera>
+        doc = "Upright fixed outside view for the workshop. Uses the scene Y-up frame; no avatar, free-flight, or surface-mode writer. Main view home selects this camera."
+    )
+    {
+        double3 xformOp:translate = (-384.8, -1914.4, -386.0)
+        double3 lunco:cameraLookAt = (-380.0, -1916.6, -380.0)
+        uniform token lunco:cameraPose = "authored"
+        uniform token lunco:cameraRole = "viewport"
+        over "Controls" (
+            active = false
+        )
+        {
+        }
+    }
+    def Xform "SurveyTarget" (
+        prepend apiSchemas = ["LunCoBillboardAPI"]
+    )
+    {
+        custom double3 xformOp:translate = (-380.0, -1917.4211591254389, -400.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        bool lunco:billboard = true
+        string lunco:billboard:text = "PHOTO SURVEY · photograph from 3 sides"
+        float lunco:billboard:offsetY = 2.0
+        float lunco:billboard:fadeEnd = 2000.0
+        def Mesh "Boulder"
+        {
+            point3f[] points = [(-1.2999999523162842, -1.2999999523162842, -0.800000011920929), (1.100000023841858, -1.2999999523162842, -0.8999999761581421), (1.5, -1.2999999523162842, 0.8999999761581421), (-1.0, -1.2999999523162842, 1.2000000476837158), (-0.699999988079071, 0.800000011920929, -0.6000000238418579), (0.800000011920929, 1.0, -0.4000000059604645), (0.8999999761581421, 0.6000000238418579, 0.699999988079071), (-0.6000000238418579, 0.8999999761581421, 0.800000011920929)]
+            int[] faceVertexCounts = [4, 4, 4, 4, 4, 4]
+            int[] faceVertexIndices = [0, 1, 2, 3, 7, 6, 5, 4, 0, 4, 5, 1, 1, 5, 6, 2, 2, 6, 7, 3, 3, 7, 4, 0]
+            uniform token subdivisionScheme = "none"
+            color3f[] primvars:displayColor = [(0.2199999988079071, 0.23000000417232513, 0.23999999463558197)]
+        }
+    }
+}

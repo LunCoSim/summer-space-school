@@ -1,0 +1,31 @@
+#usda 1.0
+(
+    defaultPrim = "DragSkidDash"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "DragSkidDash" (
+    kind = "assembly"
+    doc = "40-point Drag Skid Dash: a light four-wheel profile with regolith tires and balanced torque."
+    prepend references = @lunco://vessels/rovers/workshop/competition_support_mobile.usda@</CompetitionSupportMobile>
+)
+{
+    uniform bool lunco:spawnable = true
+    float physics:mass = 700.0
+
+    over "Chassis"
+    {
+        color3f[] primvars:displayColor = [(0.92, 0.76, 0.08)]
+    }
+
+    over "Wheel_FL" (variants = { string tire = "regolith" }) { }
+    over "Wheel_FR" (variants = { string tire = "regolith" }) { }
+    over "Wheel_RL" (variants = { string tire = "regolith" }) { }
+    over "Wheel_RR" (variants = { string tire = "regolith" }) { }
+
+    over "Motor_FL" { float lunco:motor:stallTorque = 0.58 }
+    over "Motor_FR" { float lunco:motor:stallTorque = 0.58 }
+    over "Motor_RL" { float lunco:motor:stallTorque = 0.58 }
+    over "Motor_RR" { float lunco:motor:stallTorque = 0.58 }
+}

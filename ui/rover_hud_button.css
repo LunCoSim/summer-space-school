@@ -1,0 +1,3 @@
+@import "lunco://ui/runtime_fonts.css";
+@import "lunco://ui/runtime_theme.css";
+#school-hud-button { display:flex; width:100%; height:100%; align-items:center; justify-content:center; font-family:"LunCo UI"; color:var(--text-color); background-color:var(--button-background); border-width:1px; border-color:var(--button-border); border-radius:5px; padding:5px; }

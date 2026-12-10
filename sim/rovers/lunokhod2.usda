@@ -1,0 +1,1270 @@
+#usda 1.0
+(
+    defaultPrim = "Lunokhod2"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+    doc = "Lunokhod-inspired eight-wheel Summer School mission rover. The assembly selects easy/authentic drivetrain variants and composes the Twin-owned articulated mission payload. See sim/rovers/ROVER_MISSION.md for coordinate, provenance, fidelity and verification contracts."
+)
+
+def Xform "Lunokhod2" (
+    kind = "assembly"
+    prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysxRigidBodyAPI", "PhysicsMassAPI", "PhysxVehicleContextAPI", "PhysxVehicleTankDifferentialAPI", "LunCoCatalogAPI", "CollectionAPI:components"]
+    references = [@lunco://components/mobility/drive_laws/modelica_skid.usda@</DriveLaw>, @../components/rover_payload.usda@</RoverPayload>]
+    prepend variantSets = "variation"
+    variants = { string "variation" = "easy" }
+    doc = "Lunokhod-inspired eight-wheel school rover with modern mission payload. Historical geometry is approximate; new avionics, sensor, EPS, camera and thermal values are explicitly educational study assumptions. Easy/authentic drive variants retain their existing drivetrain."
+)
+{
+    uniform bool lunco:spawnable = true
+    uniform token lunco:steeringGeometry = "differential"
+    float lunco:spawnLift = 0.800000011920929
+    float physics:mass = 544.0
+    float3 physics:diagonalInertia = (209.0, 305.0, 170.0)
+    float3 physics:centerOfMass = (0.0, -0.44999998807907104, 0.0)
+    float physxRigidBody:linearDamping = 0.0
+    float physxRigidBody:angularDamping = 0.05000000074505806
+    float outputs:drive_left = 0.0
+    float outputs:drive_right = 0.0
+    variantSet "variation" = {
+        "easy" {
+            over "Motor_L0"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_R0"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_L1"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_R1"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_L2"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_R2"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_L3"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+            over "Motor_R3"
+            {
+                float inputs:no_load_speed = 1389.1500244140625
+            }
+        }
+        "authentic" {
+            over "Motor_L0"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_R0"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_L1"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_R1"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_L2"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_R2"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_L3"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+            over "Motor_R3"
+            {
+                float inputs:no_load_speed = 277.8299865722656
+            }
+        }
+    }
+    def "Controls" (
+        prepend references = @lunco://vessels/control_profiles.usda@</RoverControls>
+    )
+    {
+    }
+    def Cube "Chassis" (
+        prepend references = @lunco://components/mobility/chassis/box_chassis.usda@</Chassis>
+    )
+    {
+        double3 xformOp:scale = (1.5, 0.59, 1.7)
+        uniform token[] xformOpOrder = ["xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.41999998688697815, 0.4000000059604645, 0.3400000035762787)]
+        token visibility = "invisible"
+    }
+    def Cube "RearCap"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.0, 0.86)
+        double3 xformOp:scale = (1.42, 0.5, 0.08)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.3400000035762787, 0.33000001311302185, 0.28999999165534973)]
+        bool physics:collisionEnabled = false
+        token visibility = "invisible"
+    }
+    def Xform "SolarPanel" (
+        prepend references = @lunco://components/power/solar_panel.usda@</SolarPanel>
+    )
+    {
+        double3 xformOp:translate = (0.0, 0.298, 0.0)
+        double3 xformOp:scale = (0.24, 0.2, 0.48)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        double parameters:area = 2.0736
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Antenna" (
+        prepend references = @lunco://components/comms/antenna.usda@</CommsAntenna>
+    )
+    {
+        double3 xformOp:translate = (-0.42, 0.26, 1.25)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        over "Mast"
+        {
+            double radius = 0.02
+            double height = 0.5
+            double3 xformOp:translate = (0.0, 0.25, 0.0)
+            color3f[] primvars:displayColor = [(0.30000001192092896, 0.30000001192092896, 0.3199999928474426)]
+        }
+        over "YawHead"
+        {
+            double3 xformOp:translate = (0.0, 0.5, 0.0)
+            over "DishGimbal"
+            {
+                over "DishHead"
+                {
+                    double3 xformOp:scale = (0.45, 0.45, 0.45)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+                }
+            }
+        }
+    }
+    def Xform "WifiRadio" (
+        prepend references = @lunco://components/comms/wifi_radio.usda@</WifiRadio>
+    )
+    {
+        double3 xformOp:translate = (0.42, 0.0, 0.96)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    def Cube "FrontInstrumentPanel"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.08, -0.89)
+        double3 xformOp:scale = (0.52, 0.13, 0.06)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.30000001192092896, 0.28999999165534973, 0.25)]
+        bool physics:collisionEnabled = false
+    }
+    def NurbsCurves "MagnetometerBoom"
+    {
+        int[] curveVertexCounts = [4]
+        int[] order = [4]
+        double[] knots = [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0]
+        point3f[] points = [(0.0, 0.20000000298023224, -0.8199999928474426), (0.0, 0.1899999976158142, -1.340000033378601), (0.0, 0.20000000298023224, -1.7999999523162842), (0.0, 0.20999999344348907, -2.1600000858306885)]
+        float[] widths = [0.02500000037252903]
+        color3f[] primvars:displayColor = [(0.36000001430511475, 0.3499999940395355, 0.30000001192092896)]
+        bool physics:collisionEnabled = false
+    }
+    def Cylinder "Penetrometer"
+    {
+        uniform token axis = "Y"
+        double radius = 0.035
+        double height = 0.18
+        double3 xformOp:translate = (0.0, -0.055, -0.91)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.550000011920929, 0.5199999809265137, 0.41999998688697815)]
+        bool physics:collisionEnabled = false
+    }
+    def Xform "SuspensionMounts"
+    {
+        bool physics:collisionEnabled = false
+        def Cube "Rail_L"
+        {
+            double size = 1.0
+            double3 xformOp:translate = (-0.74, -0.31, 0.0)
+            double3 xformOp:scale = (0.08, 0.07, 2.04)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.1599999964237213, 0.17000000178813934, 0.18000000715255737)]
+            bool physics:collisionEnabled = false
+        }
+        def Cube "Rail_R"
+        {
+            double size = 1.0
+            double3 xformOp:translate = (0.74, -0.31, 0.0)
+            double3 xformOp:scale = (0.08, 0.07, 2.04)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.1599999964237213, 0.17000000178813934, 0.18000000715255737)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_L0"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (-0.74, -0.4, -0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_R0"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (0.74, -0.4, -0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_L1"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (-0.74, -0.4, -0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_R1"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (0.74, -0.4, -0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_L2"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (-0.74, -0.4, 0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_R2"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (0.74, -0.4, 0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_L3"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (-0.74, -0.4, 0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Strut_R3"
+        {
+            uniform token axis = "Y"
+            double radius = 0.055
+            double height = 0.46
+            double3 xformOp:translate = (0.74, -0.4, 0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_L0"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (-0.8, -0.635, -0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_R0"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (0.8, -0.635, -0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_L1"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (-0.8, -0.635, -0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_R1"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (0.8, -0.635, -0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_L2"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (-0.8, -0.635, 0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_R2"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (0.8, -0.635, 0.29)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_L3"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (-0.8, -0.635, 0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+        def Cylinder "Axle_R3"
+        {
+            uniform token axis = "X"
+            double radius = 0.045
+            double height = 0.28
+            double3 xformOp:translate = (0.8, -0.635, 0.86)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
+            bool physics:collisionEnabled = false
+        }
+    }
+    def Cylinder "Wheel_L0" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (-0.8, -0.635, -0.86)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 0
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_L0.outputs:torque>
+    }
+    def Cylinder "Wheel_R0" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (0.8, -0.635, -0.86)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 1
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_R0.outputs:torque>
+    }
+    def Cylinder "Wheel_L1" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (-0.8, -0.635, -0.29)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 2
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_L1.outputs:torque>
+    }
+    def Cylinder "Wheel_R1" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (0.8, -0.635, -0.29)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 3
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_R1.outputs:torque>
+    }
+    def Cylinder "Wheel_L2" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (-0.8, -0.635, 0.29)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 4
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_L2.outputs:torque>
+    }
+    def Cylinder "Wheel_R2" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (0.8, -0.635, 0.29)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 5
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_R2.outputs:torque>
+    }
+    def Cylinder "Wheel_L3" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (-0.8, -0.635, 0.86)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 6
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_L3.outputs:torque>
+    }
+    def Cylinder "Wheel_R3" (
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
+    )
+    {
+        double radius = 0.255
+        double height = 0.2
+        float physxVehicleWheel:radius = 0.2549999952316284
+        float physxVehicleWheel:moi = 6.800000190734863
+        double3 xformOp:translate = (0.8, -0.635, 0.86)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        int physxVehicleWheelAttachment:index = 7
+        float inputs:drive
+        float inputs:drive.connect = </Lunokhod2/Shaft_R3.outputs:torque>
+    }
+    def Xform "Motor_L0" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (-0.58, -0.635, -0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_L0.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_R0" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (0.58, -0.635, -0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_R0.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_L1" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (-0.58, -0.635, -0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_L1.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_R1" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (0.58, -0.635, -0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_R1.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_L2" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (-0.58, -0.635, 0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_L2.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_R2" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (0.58, -0.635, 0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_R2.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_L3" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (-0.58, -0.635, 0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_L3.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "Motor_R3" (
+        prepend references = @lunco://components/mobility/motor.usda@</Motor>
+    )
+    {
+        double3 xformOp:translate = (0.58, -0.635, 0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:stall_torque = 1.440000057220459
+        float inputs:no_load_speed = 1389.1500244140625
+        float inputs:demand
+        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Gearbox_R3.outputs:speed_a>
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+    }
+    def Xform "TorqueSource_L0" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_L0.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_L0.connectors:flange_a>
+    }
+    def Xform "TorqueSource_R0" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_R0.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_R0.connectors:flange_a>
+    }
+    def Xform "TorqueSource_L1" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_L1.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_L1.connectors:flange_a>
+    }
+    def Xform "TorqueSource_R1" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_R1.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_R1.connectors:flange_a>
+    }
+    def Xform "TorqueSource_L2" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_L2.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_L2.connectors:flange_a>
+    }
+    def Xform "TorqueSource_R2" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_R2.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_R2.connectors:flange_a>
+    }
+    def Xform "TorqueSource_L3" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_L3.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_L3.connectors:flange_a>
+    }
+    def Xform "TorqueSource_R3" (
+        prepend references = @lunco://components/mobility/torque.usda@</Torque>
+    )
+    {
+        float inputs:tau_ref
+        float inputs:tau_ref.connect = </Lunokhod2/Motor_R3.outputs:shaft_torque>
+        custom token connectors:flange
+        token connectors:flange.connect = </Lunokhod2/Gearbox_R3.connectors:flange_a>
+    }
+    def Xform "Shaft_L0" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L0>
+    }
+    def Xform "Shaft_R0" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R0>
+    }
+    def Xform "Shaft_L1" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L1>
+    }
+    def Xform "Shaft_R1" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R1>
+    }
+    def Xform "Shaft_L2" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L2>
+    }
+    def Xform "Shaft_R2" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R2>
+    }
+    def Xform "Shaft_L3" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L3>
+    }
+    def Xform "Shaft_R3" (
+        prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
+    )
+    {
+        float inputs:speed
+        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R3>
+    }
+    def Xform "Battery" (
+        prepend references = @lunco://components/power/battery.usda@</Battery>
+    )
+    {
+        double3 xformOp:translate = (0.0, 0.0, 0.0)
+        double3 xformOp:scale = (1.05, 0.36, 1.2)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        over "Body"
+        {
+            color3f[] primvars:displayColor = [(0.18000000715255737, 0.20000000298023224, 0.2199999988079071)]
+        }
+    }
+    def Scope "Electrical" (
+        prepend apiSchemas = ["CollectionAPI:components"]
+    )
+    {
+        custom double inputs:target_mount_x
+        double inputs:target_mount_x.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_mount_x>
+        custom double inputs:target_mount_y
+        double inputs:target_mount_y.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_mount_y>
+        custom double inputs:target_mount_z
+        double inputs:target_mount_z.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_mount_z>
+        uniform token collection:components:expansionRule = "explicitOnly"
+        rel collection:components:includes = [</Lunokhod2/Battery>, </Lunokhod2/SolarPanel>, </Lunokhod2/Motor_L0>, </Lunokhod2/Motor_R0>, </Lunokhod2/Motor_L1>, </Lunokhod2/Motor_R1>, </Lunokhod2/Motor_L2>, </Lunokhod2/Motor_R2>, </Lunokhod2/Motor_L3>, </Lunokhod2/Motor_R3>, </Lunokhod2/TorqueSource_L0>, </Lunokhod2/TorqueSource_R0>, </Lunokhod2/TorqueSource_L1>, </Lunokhod2/TorqueSource_R1>, </Lunokhod2/TorqueSource_L2>, </Lunokhod2/TorqueSource_R2>, </Lunokhod2/TorqueSource_L3>, </Lunokhod2/TorqueSource_R3>, </Lunokhod2/Gearbox_L0>, </Lunokhod2/Gearbox_R0>, </Lunokhod2/Gearbox_L1>, </Lunokhod2/Gearbox_R1>, </Lunokhod2/Gearbox_L2>, </Lunokhod2/Gearbox_R2>, </Lunokhod2/Gearbox_L3>, </Lunokhod2/Gearbox_R3>, </Lunokhod2/Shaft_L0>, </Lunokhod2/Shaft_R0>, </Lunokhod2/Shaft_L1>, </Lunokhod2/Shaft_R1>, </Lunokhod2/Shaft_L2>, </Lunokhod2/Shaft_R2>, </Lunokhod2/Shaft_L3>, </Lunokhod2/Shaft_R3>, </Lunokhod2/EPS>, </Lunokhod2/FlightComputer>, </Lunokhod2/MastDrive>, </Lunokhod2/Dosimeter>, </Lunokhod2/Recorder>, </Lunokhod2/ScienceCamera>, </Lunokhod2/HazardCameras>, </Lunokhod2/EquipmentThermal>, </Lunokhod2/Radio>, </Lunokhod2/Transmitter>]
+        float inputs:drive_left
+        float inputs:drive_left.connect = </Lunokhod2.outputs:drive_left>
+        float inputs:drive_right
+        float inputs:drive_right.connect = </Lunokhod2.outputs:drive_right>
+        float inputs:shaft_speed_L0
+        float inputs:shaft_speed_L0.connect = </Lunokhod2/Wheel_L0.outputs:shaft_speed>
+        float inputs:shaft_speed_R0
+        float inputs:shaft_speed_R0.connect = </Lunokhod2/Wheel_R0.outputs:shaft_speed>
+        float inputs:shaft_speed_L1
+        float inputs:shaft_speed_L1.connect = </Lunokhod2/Wheel_L1.outputs:shaft_speed>
+        float inputs:shaft_speed_R1
+        float inputs:shaft_speed_R1.connect = </Lunokhod2/Wheel_R1.outputs:shaft_speed>
+        float inputs:shaft_speed_L2
+        float inputs:shaft_speed_L2.connect = </Lunokhod2/Wheel_L2.outputs:shaft_speed>
+        float inputs:shaft_speed_R2
+        float inputs:shaft_speed_R2.connect = </Lunokhod2/Wheel_R2.outputs:shaft_speed>
+        float inputs:shaft_speed_L3
+        float inputs:shaft_speed_L3.connect = </Lunokhod2/Wheel_L3.outputs:shaft_speed>
+        float inputs:shaft_speed_R3
+        float inputs:shaft_speed_R3.connect = </Lunokhod2/Wheel_R3.outputs:shaft_speed>
+        float outputs:soc
+        float outputs:soc.connect = </Lunokhod2/Battery.outputs:soc_out>
+        float outputs:battery_capacity_ah
+        float outputs:battery_capacity_ah.connect = </Lunokhod2/Battery.outputs:capacity_ah>
+        float outputs:battery_net_power
+        float outputs:battery_net_power.connect = </Lunokhod2/Battery.outputs:net_power_w>
+        float outputs:battery_charge_power
+        float outputs:battery_charge_power.connect = </Lunokhod2/Battery.outputs:charge_power_w>
+        float outputs:battery_discharge_power
+        float outputs:battery_discharge_power.connect = </Lunokhod2/Battery.outputs:discharge_power_w>
+        custom float outputs:battery_voltage
+        float outputs:battery_voltage.connect = </Lunokhod2/Battery.outputs:terminal_voltage_v>
+        custom float outputs:battery_current
+        float outputs:battery_current.connect = </Lunokhod2/Battery.outputs:terminal_current_a>
+        custom double inputs:irradiance
+        double inputs:irradiance.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_irradiance_w_m2>
+        custom double inputs:sun_visibility
+        double inputs:sun_visibility.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_visibility>
+        custom double outputs:solar_power = 0.0
+        double outputs:solar_power.connect = </Lunokhod2/SolarPanel.outputs:power_out>
+        custom double outputs:solar_available_power = 0.0
+        double outputs:solar_available_power.connect = </Lunokhod2/SolarPanel.outputs:available_power_w>
+        custom double outputs:solar_incidence = 0.0
+        double outputs:solar_incidence.connect = </Lunokhod2/SolarPanel.outputs:cos_incidence>
+        custom double outputs:solar_voltage = 0.0
+        double outputs:solar_voltage.connect = </Lunokhod2/SolarPanel.outputs:terminal_voltage_v>
+        custom double outputs:solar_current = 0.0
+        double outputs:solar_current.connect = </Lunokhod2/SolarPanel.outputs:generated_current_a>
+        custom double inputs:pan_command_rad = 0.0
+        custom double inputs:tilt_command_rad = 0.0
+        custom double inputs:payload_request = 1.0
+        custom double inputs:science_request = 1.0
+        custom double inputs:hazard_request = 1.0
+        custom double inputs:environment_dose_uGy_h = 10.0
+        custom double outputs:camera_pan_rad
+        double outputs:camera_pan_rad.connect = </Lunokhod2/MastDrive.outputs:pan_rad>
+        custom double outputs:camera_tilt_rad
+        double outputs:camera_tilt_rad.connect = </Lunokhod2/MastDrive.outputs:tilt_rad>
+        custom double outputs:payload_permit
+        double outputs:payload_permit.connect = </Lunokhod2/EPS.outputs:payload_permit>
+        custom double outputs:obc_power_w
+        double outputs:obc_power_w.connect = </Lunokhod2/FlightComputer.outputs:power_draw_w>
+        custom double outputs:payload_bus_v
+        double outputs:payload_bus_v.connect = </Lunokhod2/EPS.outputs:payload_voltage_v>
+        custom double outputs:science_bps
+        double outputs:science_bps.connect = </Lunokhod2/ScienceCamera.outputs:data_rate_out_bps>
+        custom double outputs:hazard_bps
+        double outputs:hazard_bps.connect = </Lunokhod2/HazardCameras.outputs:data_rate_out_bps>
+        custom double outputs:radiation_valid
+        double outputs:radiation_valid.connect = </Lunokhod2/Dosimeter.outputs:valid>
+        custom double outputs:radiation_uGy_h
+        double outputs:radiation_uGy_h.connect = </Lunokhod2/Dosimeter.outputs:measured_dose_uGy_h>
+        custom double outputs:radiation_dose_uGy
+        double outputs:radiation_dose_uGy.connect = </Lunokhod2/Dosimeter.outputs:accumulated_dose_uGy>
+        custom double outputs:stored_gb
+        double outputs:stored_gb.connect = </Lunokhod2/Recorder.outputs:stored_data_gb>
+        custom double outputs:rejected_bps
+        double outputs:rejected_bps.connect = </Lunokhod2/Recorder.outputs:rejected_bps>
+        custom double outputs:downlink_bps
+        double outputs:downlink_bps.connect = </Lunokhod2/Recorder.outputs:delivered_bps>
+        custom double outputs:link_capacity_bps
+        double outputs:link_capacity_bps.connect = </Lunokhod2/Radio.outputs:rate_bps>
+        custom double outputs:equipment_temperature_k
+        double outputs:equipment_temperature_k.connect = </Lunokhod2/EquipmentThermal.outputs:temperature_k>
+        custom float inputs:link_range_m = 1.0
+        custom float inputs:link_connected = 0.0
+        custom double inputs:transmit_request = 1.0
+        custom double outputs:collected_mb
+        double outputs:collected_mb.connect = </Lunokhod2/Recorder.outputs:collected_mb>
+        custom double outputs:delivered_mb
+        double outputs:delivered_mb.connect = </Lunokhod2/Recorder.outputs:delivered_mb>
+        custom double outputs:rejected_mb
+        double outputs:rejected_mb.connect = </Lunokhod2/Recorder.outputs:rejected_mb>
+        custom double outputs:science_power_w
+        double outputs:science_power_w.connect = </Lunokhod2/ScienceCamera.outputs:power_draw_w>
+        custom double outputs:hazard_power_w
+        double outputs:hazard_power_w.connect = </Lunokhod2/HazardCameras.outputs:power_draw_w>
+        custom double outputs:radio_power_w
+        double outputs:radio_power_w.connect = </Lunokhod2/Transmitter.outputs:power_draw_w>
+        custom double outputs:recorder_power_w
+        double outputs:recorder_power_w.connect = </Lunokhod2/Recorder.outputs:power_draw_w>
+        custom double outputs:mast_power_w = 0.0
+        double outputs:mast_power_w.connect = </Lunokhod2/MastDrive.outputs:power_draw_w>
+        def Scope "BatteryNetPower" (
+            prepend apiSchemas = ["LunCoTelemetryAPI"]
+        )
+        {
+            bool lunco:telemetry = true
+            token lunco:telemetry:port = "battery_net_power"
+            token lunco:telemetry:name = "power.battery_net"
+            token lunco:telemetry:unit = "W"
+            string lunco:telemetry:description = "Solved net power into the battery; positive charges and negative discharges."
+            rel lunco:telemetry:target = </Lunokhod2/Electrical>
+        }
+        def Scope "BatteryChargePower" (
+            prepend apiSchemas = ["LunCoTelemetryAPI"]
+        )
+        {
+            bool lunco:telemetry = true
+            token lunco:telemetry:port = "battery_charge_power"
+            token lunco:telemetry:name = "power.battery_charge"
+            token lunco:telemetry:unit = "W"
+            string lunco:telemetry:description = "Solved power currently stored in the battery."
+            rel lunco:telemetry:target = </Lunokhod2/Electrical>
+        }
+        def Scope "BatteryDischargePower" (
+            prepend apiSchemas = ["LunCoTelemetryAPI"]
+        )
+        {
+            bool lunco:telemetry = true
+            token lunco:telemetry:port = "battery_discharge_power"
+            token lunco:telemetry:name = "power.battery_discharge"
+            token lunco:telemetry:unit = "W"
+            string lunco:telemetry:description = "Solved power currently supplied by the battery to the vehicle."
+            rel lunco:telemetry:target = </Lunokhod2/Electrical>
+        }
+    }
+    def Xform "Gearbox_L0" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (-0.7, -0.635, -0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L0.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_L0.connectors:flange>
+    }
+    def Xform "Gearbox_R0" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (0.7, -0.635, -0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R0.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_R0.connectors:flange>
+    }
+    def Xform "Gearbox_L1" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (-0.7, -0.635, -0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L1.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_L1.connectors:flange>
+    }
+    def Xform "Gearbox_R1" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (0.7, -0.635, -0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R1.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_R1.connectors:flange>
+    }
+    def Xform "Gearbox_L2" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (-0.7, -0.635, 0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L2.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_L2.connectors:flange>
+    }
+    def Xform "Gearbox_R2" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (0.7, -0.635, 0.29)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R2.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_R2.connectors:flange>
+    }
+    def Xform "Gearbox_L3" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (-0.7, -0.635, 0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L3.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_L3.connectors:flange>
+    }
+    def Xform "Gearbox_R3" (
+        prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
+    )
+    {
+        double3 xformOp:translate = (0.7, -0.635, 0.86)
+        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        float inputs:ratio = 128.0
+        float inputs:eta = 0.8500000238418579
+        float inputs:max_output_torque = 400.0
+        custom token connectors:flange_a
+        token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R3.connectors:flange>
+        custom token connectors:flange_b
+        token connectors:flange_b.connect = </Lunokhod2/Shaft_R3.connectors:flange>
+    }
+    over "EPS"
+    {
+        custom token connectors:p = ""
+        token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        custom token connectors:essential = ""
+        custom token connectors:payload = ""
+        custom float inputs:battery_soc
+        float inputs:battery_soc.connect = </Lunokhod2/Battery.outputs:soc_out>
+        custom double inputs:payload_request
+        double inputs:payload_request.connect = </Lunokhod2/Electrical.inputs:payload_request>
+    }
+    over "FlightComputer"
+    {
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:essential>
+        custom double inputs:payload_permit
+        double inputs:payload_permit.connect = </Lunokhod2/EPS.outputs:payload_permit>
+        custom double inputs:science_request
+        double inputs:science_request.connect = </Lunokhod2/Electrical.inputs:science_request>
+        custom double inputs:hazard_request
+        double inputs:hazard_request.connect = </Lunokhod2/Electrical.inputs:hazard_request>
+        custom double inputs:transmit_request = 1.0
+        double inputs:transmit_request.connect = </Lunokhod2/Electrical.inputs:transmit_request>
+        custom double outputs:transmit_enable = 0.0
+    }
+    over "MastDrive"
+    {
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:payload>
+        custom double inputs:enable
+        double inputs:enable.connect = </Lunokhod2/FlightComputer.outputs:powered>
+        custom double inputs:pan_command_rad
+        double inputs:pan_command_rad.connect = </Lunokhod2/Electrical.inputs:pan_command_rad>
+        custom double inputs:tilt_command_rad
+        double inputs:tilt_command_rad.connect = </Lunokhod2/Electrical.inputs:tilt_command_rad>
+    }
+    over "Dosimeter"
+    {
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:payload>
+        custom double inputs:active
+        double inputs:active.connect = </Lunokhod2/FlightComputer.outputs:science_enable>
+        custom double inputs:environment_dose_uGy_h
+        double inputs:environment_dose_uGy_h.connect = </Lunokhod2/Electrical.inputs:environment_dose_uGy_h>
+    }
+    over "Recorder"
+    {
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:essential>
+        custom double inputs:science_bps
+        double inputs:science_bps.connect = </Lunokhod2/ScienceCamera.outputs:data_rate_out_bps>
+        custom double inputs:hazards_bps
+        double inputs:hazards_bps.connect = </Lunokhod2/HazardCameras.outputs:data_rate_out_bps>
+        custom double inputs:radiation_bps
+        double inputs:radiation_bps.connect = </Lunokhod2/Dosimeter.outputs:data_rate_bps>
+        custom double inputs:downlink_capacity_bps
+        double inputs:downlink_capacity_bps.connect = </Lunokhod2/Radio.outputs:rate_bps>
+        custom double outputs:collected_mb = 0.0
+        custom double outputs:delivered_mb = 0.0
+        custom double outputs:rejected_mb = 0.0
+    }
+    over "ScienceCamera"
+    {
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:payload>
+        custom double inputs:active
+        double inputs:active.connect = </Lunokhod2/FlightComputer.outputs:science_enable>
+    }
+    over "HazardCameras"
+    {
+        custom token connectors:p
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:essential>
+        custom double inputs:active
+        double inputs:active.connect = </Lunokhod2/FlightComputer.outputs:hazard_enable>
+    }
+    over "EquipmentThermal"
+    {
+        custom double inputs:computer_heat_w
+        double inputs:computer_heat_w.connect = </Lunokhod2/FlightComputer.outputs:heat_w>
+        custom double inputs:camera_heat_w
+        double inputs:camera_heat_w.connect = </Lunokhod2/ScienceCamera.outputs:heat_w>
+        custom double inputs:hazards_heat_w
+        double inputs:hazards_heat_w.connect = </Lunokhod2/HazardCameras.outputs:heat_w>
+        custom double inputs:radiation_heat_w
+        double inputs:radiation_heat_w.connect = </Lunokhod2/Dosimeter.outputs:heat_w>
+        custom double inputs:memory_heat_w
+        double inputs:memory_heat_w.connect = </Lunokhod2/Recorder.outputs:heat_w>
+        custom double inputs:mast_heat_w
+        double inputs:mast_heat_w.connect = </Lunokhod2/MastDrive.outputs:heat_w>
+        custom double inputs:eps_heat_w
+        double inputs:eps_heat_w.connect = </Lunokhod2/EPS.outputs:heat_w>
+        custom double inputs:transmitter_heat_w = 0.0
+        double inputs:transmitter_heat_w.connect = </Lunokhod2/Transmitter.outputs:heat_w>
+    }
+    def Xform "Transmitter" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolTransmitter.mo@
+        custom double inputs:tx_active = 0.0
+        double inputs:tx_active.connect = </Lunokhod2/Radio.outputs:tx_active>
+        custom double outputs:available_rf_power_w = 0.0
+        custom double outputs:power_draw_w = 0.0
+        custom double outputs:heat_w = 0.0
+        custom double outputs:powered = 0.0
+        custom token connectors:p = ""
+        token connectors:p.connect = </Lunokhod2/EPS.connectors:payload>
+        custom double inputs:enable = 1.0
+        double inputs:enable.connect = </Lunokhod2/FlightComputer.outputs:transmit_enable>
+    }
+    def Xform "Radio" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @lunco://models/LunCo/Comms/CommsLink.mo@
+        custom double inputs:tx_power_w = 0.0
+        double inputs:tx_power_w.connect = </Lunokhod2/Transmitter.outputs:available_rf_power_w>
+        custom double inputs:data_in_bps = 0.0
+        double inputs:data_in_bps.connect = </Lunokhod2/Recorder.outputs:delivered_bps>
+        custom double outputs:rate_bps = 0.0
+        custom double outputs:delivered_rate_bps = 0.0
+        custom double outputs:snr_db = 0.0
+        custom double outputs:snr_valid = 0.0
+        custom double outputs:margin_db = 0.0
+        custom double outputs:buffer_bits = 0.0
+        custom double outputs:buffer_frac = 0.0
+        custom double outputs:up = 0.0
+        custom double outputs:tx_active = 0.0
+        custom double outputs:dropped_rate_bps = 0.0
+        custom float inputs:link_range_m = 1.0
+        float inputs:link_range_m.connect = </Lunokhod2/Electrical.inputs:link_range_m>
+        custom float inputs:link_connected = 0.0
+        float inputs:link_connected.connect = </Lunokhod2/Electrical.inputs:link_connected>
+    }
+    def Mesh "HullSkin" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        point3f[] points = [(-0.6499999761581421, -0.2849999964237213, -0.8500000238418579), (0.6499999761581421, -0.2849999964237213, -0.8500000238418579), (0.75, -0.2849999964237213, -0.75), (0.75, -0.2849999964237213, 0.75), (0.6499999761581421, -0.2849999964237213, 0.8500000238418579), (-0.6499999761581421, -0.2849999964237213, 0.8500000238418579), (-0.75, -0.2849999964237213, 0.75), (-0.75, -0.2849999964237213, -0.75), (-0.6499999761581421, 0.2849999964237213, -0.8500000238418579), (0.6499999761581421, 0.2849999964237213, -0.8500000238418579), (0.75, 0.2849999964237213, -0.75), (0.75, 0.2849999964237213, 0.75), (0.6499999761581421, 0.2849999964237213, 0.8500000238418579), (-0.6499999761581421, 0.2849999964237213, 0.8500000238418579), (-0.75, 0.2849999964237213, 0.75), (-0.75, 0.2849999964237213, -0.75)]
+        int[] faceVertexCounts = [8, 8, 4, 4, 4, 4, 4, 4, 4, 4]
+        int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7, 15, 14, 13, 12, 11, 10, 9, 8, 0, 8, 9, 1, 1, 9, 10, 2, 2, 10, 11, 3, 3, 11, 12, 4, 4, 12, 13, 5, 5, 13, 14, 6, 6, 14, 15, 7, 7, 15, 8, 0]
+        uniform token subdivisionScheme = "none"
+        float3[] extent = [(-0.75, -0.2849999964237213, -0.8500000238418579), (0.75, 0.2849999964237213, 0.8500000238418579)]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/Blanket>
+    }
+    def Cube "FrontBlanket" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.0, -0.035, -0.858)
+        custom double3 xformOp:scale = (1.2, 0.35, 0.016)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/Blanket>
+    }
+    def Cube "RearBlanket" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.0, -0.035, 0.858)
+        custom double3 xformOp:scale = (1.2, 0.35, 0.016)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/Blanket>
+    }
+    def Cube "HullRib_L_F" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (-0.665, 0.0, -0.828)
+        custom double3 xformOp:scale = (0.035, 0.56, 0.055)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/BrushedAluminium>
+    }
+    def Cube "HullRib_L_B" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (-0.665, 0.0, 0.828)
+        custom double3 xformOp:scale = (0.035, 0.56, 0.055)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/BrushedAluminium>
+    }
+    def Cube "HullRib_R_F" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.665, 0.0, -0.828)
+        custom double3 xformOp:scale = (0.035, 0.56, 0.055)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/BrushedAluminium>
+    }
+    def Cube "HullRib_R_B" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.665, 0.0, 0.828)
+        custom double3 xformOp:scale = (0.035, 0.56, 0.055)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/BrushedAluminium>
+    }
+    def Cube "HullRail_L" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (-0.72, -0.255, 0.0)
+        custom double3 xformOp:scale = (0.035, 0.04, 1.48)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/BrushedAluminium>
+    }
+    def Cube "HullRail_R" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.72, -0.255, 0.0)
+        custom double3 xformOp:scale = (0.035, 0.04, 1.48)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom bool physics:collisionEnabled = false
+        custom rel material:binding = </Lunokhod2/Looks/BrushedAluminium>
+    }
+}

@@ -1,0 +1,13 @@
+#usda 1.0
+(
+    defaultPrim = "VisibleConfigurationRace"
+    subLayers = [
+        @visible_configuration_drag_race_v4.usda@
+    ]
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# Canonical workshop entry point.
+# The versioned sublayers are retained as an implementation history of the
+# camera and framing fixes; workshop operators should load this file.

@@ -1,0 +1,570 @@
+# summer_space_school — Twin-local assets.
+#
+# This manifest runs through the `--twin` path:
+#
+#   cargo run -p lunco-assets -- download --twin <this folder>
+#   cargo run -p lunco-assets -- process  --twin <this folder>
+#
+# Apollo 15 terrain sources and processed outputs are Twin-local. They are part
+# of this Summer Space School Twin's data, so the scene can be moved or
+# archived with its complete terrain under `<twin>/.cache/`. Other candidate
+# products retain the ownership explicitly declared below. Shared engine/common
+# assets still use the OS-global cache. The scene addresses terrain by the logical
+# path `@terrain/apollo15@`; the runtime resolves it through the Twin's
+# authored tree, Twin-local cache, and global cache in that order. The DEM
+# output owns its complete `terrain/apollo15_dem/` folder; independent material
+# maps live beside it under `terrain/apollo15/materials/`. See the
+# `[usd]` section of twin.toml and the terrain prim in
+# sim/scenes/traverse.usda.
+#
+# ⚠ THIS MANIFEST NOW LISTS EVERY CANDIDATE TERRITORY (doc 17) — a bare
+# `download --twin .` pulls **all of them (~3 GB)**. For one site, filter by
+# key:
+#
+#   cargo run -p lunco-assets -- download --twin <this folder> -a tranqpit1_dtm
+#   cargo run -p lunco-assets -- process  --twin <this folder> -a tranqpit1_dtm
+#
+# or use this twin's `scripts/fetch_territory.sh <site>` wrapper. Checksums:
+# entries pinned with `sha256 = "..."` verify on download; entries with
+# `sha256 = ""` print the computed hash on first fetch — paste it in to pin.
+#
+# Source: LROC NAC DTM — https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO15
+
+[apollo15_dtm]
+name = "Apollo 15 NAC DTM (2 m/px float32 elevation mosaic)"
+recommended = true
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15.TIF"
+shared = false                             # Summer Space School owns this terrain locally
+sha256 = "adfc695c4cc5ccfc40db3fbed585f66259e60ab545c4d1451b20ebabb9725104"
+
+# ── Process: crop a square float32 heightmap the runtime DEM reader can load. ──
+# The raw mosaic is 2555×14311 (non-square) at 2 m/px, PDS3 equirectangular,
+# planetocentric. The `dem` pipeline maps the author's ROI (center + window)
+# onto source pixels via a 2-point affine from the DTM's geographic extent
+# (see the `src_*` fields below), crops the surveyed Apollo 15 crater frame
+# (26.0371°N / 3.6584°E), and writes the
+# square float32 `materials/textures/heightmap.tif` (georef in its tags) the
+# terrain reader resolves under `demSource = @terrain/apollo15_dem@`. Pure-Rust,
+# no GDAL — no projection library, just the equirectangular extent affine.
+#
+# RESOLUTION CONTRACT — never feed the `*_50CM` orthophotos to `kind = "dem"`:
+# they are 0.5 m/px brightness images, not elevation. M111571816 is used by the
+# separate `[apollo15_ortho]` albedo bake below. The finest elevation published
+# for this site is still 2 m/px; this DTM remains the base, and the scene's
+# `overzoom` layer remains its existing close-range elevation source.
+[apollo15_dtm.process]
+kind = "dem"
+output_root = "cache"                      # shared=false writes into this Twin's cache
+output = "terrain/apollo15_dem"            # → terrain/apollo15_dem/materials/textures/heightmap.tif
+site_id = "apollo15"
+# §3.2 THE SCENE, IN REAL DATA. A real 46.2 m impact crater on the southern
+# Hadley mare — the "crater with fairly steep walls, but one you can still drive
+# into and out of" that §3.2 offers in place of the rille.
+# CANONICAL NUMBERS LIVE IN docs/SURVEY.md — re-measured 2026-07-17 straight off the
+# shipped heightmap. Quote that file, not this comment. Summary:
+#   depth        46.2 m   (§3.2 asks 40-50)     floor -1967.2 at (150,2),
+#                                               median rim -1921.0
+#   walls        gentlest way out 20.3° (SSW, bearing 199°), steepest sector
+#                31.1° (N); worst individual line 39.9° (336° NNW)  → "at the limit
+#                of trafficability": only SOME bearings go, so the remote-sensing slope map
+#                has a real answer and the route must be studied.
+#   whole scene  p50 5.0°, p90 16.0°, 88.5% <=15%  → drivable plain + one
+#                genuinely dangerous cavity, which is the whole exercise.
+#   nodata       0.00%
+# ALL SLOPES ARE AT A 4 m BASELINE. The baseline is part of the number — at 2 m
+# (adjacent pixels on a 2 m/px DTM) the same walls read 22.2°/44.9°. An earlier
+# pass here quoted "gentlest 23.6, steepest 36.8" with no baseline recorded,
+# which is why it disagreed with the rover files. See docs/SURVEY.md.
+# Reference vehicle is "nominally a Lunokhod" (§3.2): the real Lunokhod-1 drove up
+# to ~32° operationally (45° auto-brake cut), so 20-31° is inside a
+# Lunokhod-class envelope and the ROVER tiers (§5) are what set the difficulty.
+#
+# The event crop is centred on the surveyed Apollo 15 crater. The 1000 m
+# gameplay window keeps the floor and the full four-leg route inside the
+# measured source area; the generated node-based raster spans 1002 m.
+#
+# Surveyed and rejected (all of the 16 km mare scanned, only 3 real craters in
+# the 38-56 m band): 26.3221/3.5826 = 60.6 m deep (too deep, 29.8° in/out);
+# 26.3289/3.5623 = 55.4 m; Hadley Rille itself = 340 m deep, 24° MEDIAN
+# interior — a gorge, not a 40-50 m cavity.
+center_lat = 26.0371                         # (planetocentric deg N)
+center_lon = 3.6584                          # (deg E), surveyed crater frame
+# 1000 x 1000 m event window; 501 source samples span 1002 m node-to-node.
+window_m = 1000
+# Native 2 m-per-px source crop: 512 output samples preserve the route-scale DTM.
+target_resolution = [512, 512]
+# DTM projection constants (from the PDS3 .LBL). The 2-point extent affine uses
+# the ACTUAL lat/lon extent (MIN/MAX_LATITUDE, EASTERNMOST/WESTERNMOST_LONGITUDE),
+# NOT CENTER_LONGITUDE — some LROC labels carry a body-frame quirk there that's
+# inconsistent with the real extent. Apollo 15 mosaic: 25.592–26.536°N, 3.503–3.690°E.
+pixel_scale_m = 2.0
+src_min_lat = 25.5922248
+src_max_lat = 26.5361178
+src_min_lon = 3.5026368
+src_max_lon = 3.6901291
+
+# ══════════════════════════════════════════════════════════════════════════
+# Apollo 15 — LAYER MAPS for the shipped terrain (same 1 km ROI as the DEM).
+# Every pipeline crops the SAME geographic window the `dem` entry above bakes.
+# The DTM and derived normal use its native 2 m/px 512² grid; the material
+# albedo uses the 0.5 m/px orthophoto at 2048². They share the georeferenced ROI,
+# not the same pixel grid. traverse.usda's Terrain material points at these
+# outputs. Keep their geographic ROI fields in step with [apollo15_dtm.process].
+# ══════════════════════════════════════════════════════════════════════════
+
+# NAC orthophoto (0.5 m/px radiance mosaic, full-resolution GeoTIFF). This is
+# measured surface imagery, not
+# calibrated reflectance: its acquisition illumination must not be fed directly
+# to the runtime as material albedo. The `albedo` pipeline removes that broad
+# illumination field and retains only stable local regolith detail around the
+# authored neutral lunar base albedo.
+# The LROC product page distinguishes the DTM scale (2 m/px) from the
+# orthophoto scale (0.5 m/px); this is appearance input only, never elevation.
+[apollo15_ortho]
+name = "Apollo 15 stable material albedo from NAC orthophoto 0.5 m/px"
+recommended = true
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/BROWSE/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_M111571816_50CM.TIF"
+shared = false                             # Summer Space School owns this terrain locally
+sha256 = "c10f1bea2294e65356c6324639c6382fd5484a85947faa7fe3a1b52dfb060eb4"
+
+[apollo15_ortho.process]
+kind = "albedo"
+output_root = "cache"                      # shared=false writes into this Twin's cache
+output = "terrain/apollo15/materials/textures/albedo.png"
+center_lat = 26.0371
+center_lon = 3.6584
+window_m = 1000
+target_resolution = [2048, 2048]
+pixel_scale_m = 0.5
+src_min_lat = 25.592200042049
+src_max_lat = 26.536093101346
+src_min_lon = 3.502682667721
+src_max_lon = 3.690119970441
+albedo_base_linear = 0.13
+albedo_detail_strength = 0.90
+albedo_illumination_radius_m = 500.0
+
+# World-space normal map derived from the SAME DTM the heightmap is cropped
+# from (url/sha256 identical to [apollo15_dtm] — both resolve to ONE shared-
+# pool file, so the mosaic is downloaded exactly once). RGB = n*0.5+0.5 with
+# n = normalize(-dh/dx, 1, -dh/dz) — what terrain_layered.wesl decodes.
+[apollo15_normal]
+name = "Apollo 15 normal map (derived from the 2 m/px DTM crop)"
+recommended = true
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15.TIF"
+shared = false                             # Summer Space School owns this terrain locally
+sha256 = "adfc695c4cc5ccfc40db3fbed585f66259e60ab545c4d1451b20ebabb9725104"
+
+[apollo15_normal.process]
+kind = "normalmap"
+output_root = "cache"                      # shared=false writes into this Twin's cache
+output = "terrain/apollo15/materials/textures/normal.png"
+center_lat = 26.0371
+center_lon = 3.6584
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = 25.5922248
+src_max_lat = 26.5361178
+src_min_lon = 3.5026368
+src_max_lon = 3.6901291
+
+# LROC-derived hillshade (8-bit gray, same mosaic grid as the DTM — the
+# 36 MB single-band sibling of the 146 MB float32 DTM).
+[apollo15_shade]
+name = "Apollo 15 hillshade (LROC _SHADE derived product)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_SHADE.TIF"
+shared = false                             # Summer Space School owns this terrain locally
+sha256 = "a42e4e806a59e79ad968f89e6f2e60a69e6d65cbf3868ccd22e9b58ad97201e5"
+
+[apollo15_shade.process]
+kind = "map"
+output_root = "cache"                      # shared=false writes into this Twin's cache
+output = "terrain/apollo15/materials/textures/shade.png"
+center_lat = 26.0371
+center_lon = 3.6584
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = 25.5922248
+src_max_lat = 26.5361178
+src_min_lon = 3.5026368
+src_max_lon = 3.6901291
+
+# LROC colorized slope map (RGB, same grid) — THE remote-sensing product: the §3.2
+# exercise is literally "read this map or don't get out of the crater".
+# Authored on the Terrain prim as the `mineral` (classification tint) layer,
+# weight 0 by default — raise it to overlay the slope classes on the ground.
+[apollo15_slope]
+name = "Apollo 15 colorized slope map (LROC _SLOPE derived product)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_SLOPE.TIF"
+shared = false                             # Summer Space School owns this terrain locally
+sha256 = "dd1341b97ba5dbf7b8df81afd3aba671f04a7ade259c61b6ed0b8747b52a09a4"
+
+[apollo15_slope.process]
+kind = "map"
+output_root = "cache"                      # shared=false writes into this Twin's cache
+output = "terrain/apollo15/materials/textures/slope.png"
+center_lat = 26.0371
+center_lon = 3.6584
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = 25.5922248
+src_max_lat = 26.5361178
+src_min_lon = 3.5026368
+src_max_lon = 3.6901291
+
+# Elevation color-gradient map (RGB, same grid) — a legible "height as
+# colour" reference for briefings / the driver UI, not authored on the
+# terrain by default.
+[apollo15_clrgrad]
+name = "Apollo 15 elevation color gradient (LROC _CLRGRAD derived product)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_CLRGRAD.TIF"
+shared = false                             # Summer Space School owns this terrain locally
+sha256 = "404943b5d9a931b2212b46a53c5b5cca43334f3038d521907f05baf7962e8926"
+
+[apollo15_clrgrad.process]
+kind = "map"
+output_root = "cache"                      # shared=false writes into this Twin's cache
+output = "terrain/apollo15/materials/textures/clrgrad.png"
+center_lat = 26.0371
+center_lon = 3.6584
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = 25.5922248
+src_max_lat = 26.5361178
+src_min_lon = 3.5026368
+src_max_lon = 3.6901291
+
+# ══════════════════════════════════════════════════════════════════════════
+# CANDIDATE TERRITORIES (docs/design/17_LOCATION_CANDIDATES.md, verified 2026-07-19).
+# Equirectangular sites carry a [*.process] section and bake to a loadable
+# `terrain/<site>/` folder today. ROI extents are from each product's PDS3
+# .LBL; longitudes are 0–360 °E exactly as the labels author them (the crop
+# affine is convention-agnostic as long as center_lon matches the extent).
+# All LROC RDR DTMs: frame MOON_ME, elevations vs the 1737.4 km sphere —
+# note the engine registry uses 1737.0 km (doc 17 "datum" gate).
+#
+# POLAR-STEREOGRAPHIC products (Malapert, Nobile, Shackleton ridge, Vikram,
+# PGDA) are DOWNLOAD-ONLY: `lunco-geotiff` has no polar projection yet (the
+# confirmed pipeline gate in doc 17). The `dem` pipeline refuses them loudly
+# rather than mis-projecting; entries ship without [*.process].
+# ══════════════════════════════════════════════════════════════════════════
+
+# ── #6 Mare Tranquillitatis pit — 130 MB, 2 m/px ──────────────────────────
+# 100 m skylight over a lava tube on a flat mare approach: beginner site
+# with one lethal hazard. Pit interior is an interpolated void in the DTM
+# (doc 17 gate) — author the pit as geometry if the scenario descends.
+[tranqpit1_dtm]
+name = "Mare Tranquillitatis pit NAC DTM (2 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/TRANQPIT1/NAC_DTM_TRANQPIT1.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[tranqpit1_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/tranqpit1"
+site_id = "tranqpit1"
+frame = "MOON_ME"
+center_lat = 8.3355
+center_lon = 33.2225
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = 7.9144948
+src_max_lat = 8.8634665
+src_min_lon = 33.1146292
+src_max_lon = 33.2726137
+
+# ── #7 Marius Hills pit + domes — 159 MB, 4 m/px ──────────────────────────
+[mariuspit01_dtm]
+name = "Marius Hills pit NAC DTM (4 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/MARIUSPIT01/NAC_DTM_MARIUSPIT01.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[mariuspit01_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/mariuspit01"
+site_id = "mariuspit01"
+frame = "MOON_ME"
+center_lat = 14.091          # pit at 14.09°N 56.77°W (= 303.23°E)
+center_lon = 303.229
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 4.0
+src_min_lat = 13.3969365
+src_max_lat = 15.0496562
+src_min_lon = 303.0056443
+src_max_lon = 303.4584932
+
+# ── #3 Mare Ingenii pit — 212 MB, 2 m/px — farside: PERMANENT Earth
+#     blackout, the relay-architecture scenario ─────────────────────────────
+[ingeniipit_dtm]
+name = "Mare Ingenii pit NAC DTM (2 m/px, farside)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/INGENIIPIT/NAC_DTM_INGENIIPIT.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[ingeniipit_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/ingeniipit"
+site_id = "ingeniipit"
+frame = "MOON_ME"
+center_lat = -35.95
+center_lon = 166.06
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = -36.4426749
+src_max_lat = -35.5123687
+src_min_lon = 165.8867395
+src_max_lon = 166.2073805
+
+# ── #4 Apollo 17 Taurus-Littrow — 908 MB (!), 2 m/px, whole valley ────────
+# The heavyweight: real LRV traverses, Nansen, Lee-Lincoln scarp. 2048 m
+# window at 1024² keeps the native 2 m detail across a valley-scale scene.
+[apollo17_dtm]
+name = "Apollo 17 Taurus-Littrow NAC DTM (2 m/px, 908 MB)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO17_2M/NAC_DTM_APOLLO17_2M.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[apollo17_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/apollo17"
+site_id = "apollo17"
+frame = "MOON_ME"
+center_lat = 20.1908         # LM / Challenger descent stage
+center_lon = 30.7717
+window_m = 2048
+target_resolution = [1024, 1024]
+pixel_scale_m = 2.0
+src_min_lat = 19.4711993
+src_max_lat = 20.7744854
+src_min_lon = 30.2905914
+src_max_lon = 31.1362947
+
+# ── #10 Lunokhod 2 / Le Monnier — 178 MB, 5 m/px — Soviet heritage,
+#     the 39 km record traverse ────────────────────────────────────────────
+[lunokhod2_dtm]
+name = "Lunokhod 2 / Le Monnier NAC DTM (5 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/LUNOKHOD2/NAC_DTM_LUNOKHOD2.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[lunokhod2_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/lunokhod2"
+site_id = "lunokhod2"
+frame = "MOON_ME"
+center_lat = 25.85
+center_lon = 30.45
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 5.0
+src_min_lat = 24.8608742
+src_max_lat = 26.6829024
+src_min_lon = 30.3163529
+src_max_lon = 31.09274
+
+# ── #8 Chang'e-4 / Von Kármán — 46 MB, 5 m/px — farside, Yutu-2 ───────────
+[change4_dtm]
+name = "Chang'e-4 / Von Kármán NAC DTM (5 m/px, farside)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/CHANGE4/NAC_DTM_CHANGE4.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = "268e5759ee244b2d51327c4f61e7a051bcb2c42fa199165927e8c8597c3a5f38"
+
+[change4_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/change4_dem"
+site_id = "change4"
+frame = "MOON_ME"
+center_lat = -45.4446        # Statio Tianhe (landing site)
+center_lon = 177.5991
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 5.0
+src_min_lat = -46.2161991
+src_max_lat = -45.3099668
+src_min_lon = 177.2861473
+src_max_lon = 177.799935
+
+# World-space normal map for the same 2 km crop — the change4 terrain
+# variant's only authored layer (no co-registered ortho product is published
+# for this DTM; albedo stays procedural there).
+[change4_normal]
+name = "Chang'e-4 normal map (derived from the 5 m/px DTM crop)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/CHANGE4/NAC_DTM_CHANGE4.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = "268e5759ee244b2d51327c4f61e7a051bcb2c42fa199165927e8c8597c3a5f38"
+
+[change4_normal.process]
+kind = "normalmap"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/change4/materials/textures/normal.png"
+center_lat = -45.4446
+center_lon = 177.5991
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 5.0
+src_min_lat = -46.2161991
+src_max_lat = -45.3099668
+src_min_lon = 177.2861473
+src_max_lon = 177.799935
+
+# ── #17 Hyginus rille + crater — 72 MB, 5 m/px — rimless volcanic
+#     collapse crater + graben chain ───────────────────────────────────────
+[hyginus_dtm]
+name = "Hyginus crater + rille NAC DTM (5 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/HYGINUS/NAC_DTM_HYGINUS.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[hyginus_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/hyginus"
+site_id = "hyginus"
+frame = "MOON_ME"
+center_lat = 7.75
+center_lon = 6.30
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 5.0
+src_min_lat = 7.2071521
+src_max_lat = 8.5547935
+src_min_lon = 6.0571044
+src_max_lon = 6.4435739
+
+# ── #15 Ina D-caldera — 224 MB, 2 m/px — delicate-terrain science site ────
+[inacaldera_dtm]
+name = "Ina D-caldera NAC DTM (2 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/INACALDER2M/NAC_DTM_INACALDER2M.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[inacaldera_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/inacaldera"
+site_id = "inacaldera"
+frame = "MOON_ME"
+center_lat = 18.65
+center_lon = 5.30
+window_m = 1000
+target_resolution = [512, 512]
+pixel_scale_m = 2.0
+src_min_lat = 18.1282738
+src_max_lat = 19.0858197
+src_min_lon = 5.2249617
+src_max_lon = 5.506707
+
+# ── #16 Reiner Gamma swirl — 114 MB, 5 m/px — flat driving-school site ────
+[reiner1_dtm]
+name = "Reiner Gamma swirl NAC DTM (5 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/REINER1/NAC_DTM_REINER1.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[reiner1_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/reiner1"
+site_id = "reiner1"
+frame = "MOON_ME"
+center_lat = 7.40            # swirl bright lobe inside this DTM's footprint
+center_lon = 301.50
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 5.0
+src_min_lat = 5.7877839
+src_max_lat = 7.8523645
+src_min_lon = 301.2846998
+src_max_lon = 301.679087
+
+# ── #12 Vallis Schröteri — 162 MB, 4 m/px — canyon LOS comms scenario ─────
+[vschroteri2_dtm]
+name = "Vallis Schröteri NAC DTM (4 m/px)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/VSCHROTERI2/NAC_DTM_VSCHROTERI2.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[vschroteri2_dtm.process]
+kind = "dem"
+output_root = "cache"                      # write into this Twin's own .cache/ (twin_cache_dir)
+output = "terrain/vschroteri2"
+site_id = "vschroteri2"
+frame = "MOON_ME"
+center_lat = 25.28           # mid-valley reach inside this DTM's footprint
+center_lon = 307.60
+window_m = 2000
+target_resolution = [512, 512]
+pixel_scale_m = 4.0
+src_min_lat = 24.4202567
+src_max_lat = 26.1418342
+src_min_lon = 307.36886830000003
+src_max_lon = 307.8417547
+
+# ── POLAR SITES — download-only until the polar-stereographic gate lands ──
+# (doc 17: every product below ships POLARSTEREOGRAPHIC; the dem pipeline's
+# equirectangular affine would mis-place every pixel, so no [*.process].)
+
+# #1 Malapert Massif — Artemis III region, Earth-link relay lessons.
+[malapert01_dtm]
+name = "Malapert Massif NAC DTM (4 m/px, polar stereo — download only)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/MALAPERT01/NAC_DTM_MALAPERT01.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+# #5 Nobile Rim — the 6.6 MB starter polar product (NOBILE01 is 265 MB).
+[nobile03_dtm]
+name = "Nobile Rim NAC DTM 03 (4 m/px, polar stereo — download only)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/NOBILE03/NAC_DTM_NOBILE03.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+# #2/#9 Shackleton–de Gerlache ridge (NAC coverage of the moonbase twin's
+# PGDA site).
+[shackrdge02_dtm]
+name = "Shackleton Connecting Ridge NAC DTM (3.5 m/px, polar stereo — download only)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/SHACKRDGE02/NAC_DTM_SHACKRDGE02.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+# #14 Chandrayaan-3 / Vikram site — 465 MB, polar stereo at −69.3°.
+[vikramsite1_dtm]
+name = "Chandrayaan-3 Vikram site NAC DTM (3 m/px, polar stereo — download only)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/VIKRAMSITE1/NAC_DTM_VIKRAMSITE1.TIF"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+# PGDA LOLA 5 m/px site DEMs (GSFC; polar stereo, GeoTIFF with real geo
+# tags). Site01 is the source class of the moonbase twin's connecting_ridge
+# (which records only the tag `nasa_pgda_78`, no URL — these entries fix
+# that gap for this twin).
+[pgda_site01_dem]
+name = "PGDA Site01 Connecting Ridge LOLA DEM (5 m/px, polar stereo — download only)"
+url = "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site01/Site01_final_adj_5mpp_surf.tif"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[pgda_site04_dem]
+name = "PGDA Site04 Shackleton rim LOLA DEM (5 m/px, polar stereo — download only)"
+url = "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site04/Site04_final_adj_5mpp_surf.tif"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""
+
+[pgda_site23_dem]
+name = "PGDA Site23 Malapert massif LOLA DEM (5 m/px, polar stereo — download only)"
+url = "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/Site23/Site23_final_adj_5mpp_surf.tif"
+shared = true                              # multi-GB upstream product — one copy in the global pool
+sha256 = ""

@@ -1,0 +1,15 @@
+#usda 1.0
+(
+    defaultPrim = "Config01SpeedsterFinal"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "Config01SpeedsterFinal" (
+    kind = "assembly"
+    doc = "Speedster, 45 points: high-torque drive 20 + lightweight frame 15 + hard tires 10. Basic rover systems are free."
+    prepend references = @lunco://vessels/rovers/workshop/configurations/config_01_speedster.usda@</Config01Speedster>
+)
+{
+    uniform bool lunco:spawnable = true
+}

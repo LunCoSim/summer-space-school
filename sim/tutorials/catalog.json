@@ -1,0 +1,44 @@
+{
+  "tutorials": [
+    {
+      "track": "Summer Space School",
+      "title": "1 · The Site",
+      "blurb": "Mission briefing: inspect the Apollo 15 traverse site, its slopes, shadow, and Point of Interest.",
+      "difficulty": "intermediate",
+      "source_asset": "sim/tutorials/ss1_the_site.rhai",
+      "scene_asset": "sim/scenes/traverse_apollo15.usda"
+    },
+    {
+      "track": "Summer Space School",
+      "title": "2 · Check the Route",
+      "blurb": "Measure the authored route against the rover's slip limit before accepting it.",
+      "difficulty": "intermediate",
+      "source_asset": "sim/tutorials/route_check.rhai",
+      "scene_asset": "sim/scenes/traverse.usda"
+    },
+    {
+      "track": "Summer Space School",
+      "title": "3 · Fly the Route",
+      "blurb": "Follow the checked route to the Point of Interest and bring the rover back out.",
+      "difficulty": "intermediate",
+      "source_asset": "sim/tutorials/ss2_follow_route.rhai",
+      "scene_asset": "sim/scenes/traverse.usda"
+    },
+    {
+      "track": "Summer Space School",
+      "title": "4 · Radio-Shadow & Autonomy",
+      "blurb": "Hand the rover a plan and let it run autonomously through the radio shadow.",
+      "difficulty": "intermediate",
+      "source_asset": "sim/tutorials/ss3_radio_shadow.rhai",
+      "scene_asset": "sim/scenes/traverse_apollo15.usda"
+    },
+    {
+      "track": "Summer Space School",
+      "title": "5 · The Scored Run",
+      "blurb": "Complete the traverse fast and upright for a scored result.",
+      "difficulty": "advanced",
+      "source_asset": "sim/tutorials/ss4_scored_run.rhai",
+      "scene_asset": "sim/scenes/traverse_apollo15.usda"
+    }
+  ]
+}

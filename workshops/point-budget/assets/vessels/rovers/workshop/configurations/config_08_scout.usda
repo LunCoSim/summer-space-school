@@ -1,0 +1,35 @@
+#usda 1.0
+(
+    defaultPrim = "Config08Scout"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "Config08Scout" (
+    kind = "assembly"
+    doc = "Scout, 35 points: mapping camera 10 + cleated tires 10 + lightweight frame 15. Basic rover systems are free."
+    prepend references = @lunco://vessels/rovers/workshop/drag/drag_rocker_light.usda@</DragRockerLight>
+)
+{
+    uniform bool lunco:spawnable = true
+
+    def Cylinder "CameraMast"
+    {
+        uniform token axis = "Y"
+        double radius = 0.08
+        double height = 1.35
+        double3 xformOp:translate = (0.0, 1.32, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.86, 0.84, 0.80)]
+        bool physics:collisionEnabled = false
+    }
+    def Cube "MappingCameraPod"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 1.98, -0.16)
+        double3 xformOp:scale = (0.48, 0.32, 0.56)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.98, 0.42, 0.08)]
+        bool physics:collisionEnabled = false
+    }
+}

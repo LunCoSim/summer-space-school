@@ -1,0 +1,20 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+    doc = "Native near-rover crater contact probes against the composed Apollo 15 oracle, including a short-ray negative case."
+)
+
+def Xform "Traverse" (
+    prepend references = @../rover_workshop.usda@</Traverse>
+)
+{
+    def Scope "TerrainContactAcceptance" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/terrain_contact.rhai@
+    }
+}

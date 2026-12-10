@@ -1,0 +1,107 @@
+#usda 1.0
+(
+    defaultPrim = "VisibleConfigurationRace"
+    subLayers = [
+        @visible_configuration_drag_race_v4.usda@
+    ]
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+over "VisibleConfigurationRace"
+{
+    over "CloseRaceCamera"
+    {
+        custom double3 lunco:cameraLookAt = (0.0, 0.6, -7.0)
+        double3 xformOp:translate = (0.0, 36.0, 48.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        float focalLength = 28.0
+    }
+
+    over "Ground"
+    {
+        double3 xformOp:translate = (0.0, -0.5, -7.0)
+        double3 xformOp:scale = (54.0, 1.0, 64.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    over "FinishLine"
+    {
+        double3 xformOp:translate = (0.0, 0.03, -28.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+    }
+
+    over "Lane01" { double3 xformOp:translate = (-20.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane02" { double3 xformOp:translate = (-15.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane03" { double3 xformOp:translate = (-10.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane04" { double3 xformOp:translate = (-5.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane05" { double3 xformOp:translate = (0.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane06" { double3 xformOp:translate = (5.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane07" { double3 xformOp:translate = (10.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane08" { double3 xformOp:translate = (15.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+    over "Lane09" { double3 xformOp:translate = (20.0, 0.015, -7.0) double3 xformOp:scale = (0.08, 0.03, 50.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] }
+
+    def Xform "RampObstacle"
+    {
+        def Cube "Ascent" (prepend apiSchemas = ["PhysicsCollisionAPI"])
+        {
+            double size = 1.0
+            double3 xformOp:translate = (0.0, 0.65, 0.0)
+            double3 xformOp:rotateXYZ = (12.0, 0.0, 0.0)
+            double3 xformOp:scale = (52.0, 0.35, 6.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.72, 0.48, 0.16)]
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </VisibleConfigurationRace/PhysicsMaterials/Regolith>
+        }
+
+        def Cube "Crest" (prepend apiSchemas = ["PhysicsCollisionAPI"])
+        {
+            double size = 1.0
+            double3 xformOp:translate = (0.0, 1.36, -4.5)
+            double3 xformOp:scale = (52.0, 0.35, 3.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.88, 0.62, 0.20)]
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </VisibleConfigurationRace/PhysicsMaterials/Regolith>
+        }
+
+        def Cube "Descent" (prepend apiSchemas = ["PhysicsCollisionAPI"])
+        {
+            double size = 1.0
+            double3 xformOp:translate = (0.0, 0.65, -9.0)
+            double3 xformOp:rotateXYZ = (-12.0, 0.0, 0.0)
+            double3 xformOp:scale = (52.0, 0.35, 6.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
+            color3f[] primvars:displayColor = [(0.72, 0.48, 0.16)]
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </VisibleConfigurationRace/PhysicsMaterials/Regolith>
+        }
+    }
+
+    def Cube "RampEntryMarker"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.04, 3.0)
+        double3 xformOp:scale = (52.0, 0.08, 0.20)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.16, 0.60, 0.92)]
+    }
+
+    def Cube "RampExitMarker"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.04, -12.0)
+        double3 xformOp:scale = (52.0, 0.08, 0.20)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.16, 0.60, 0.92)]
+    }
+
+    over "Scenario"
+    {
+        over "Race"
+        {
+            uniform asset info:sourceAsset = @lunco://scenarios/workshops/point_budget_ramp_test.rhai@
+        }
+    }
+}

@@ -1,0 +1,31 @@
+#usda 1.0
+(
+    defaultPrim = "DragSkidTorque"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "DragSkidTorque" (
+    kind = "assembly"
+    doc = "50-point Drag Skid Torque: a high-torque four-wheel profile with cleated tires."
+    prepend references = @lunco://vessels/rovers/workshop/competition_support_mobile.usda@</CompetitionSupportMobile>
+)
+{
+    uniform bool lunco:spawnable = true
+    float physics:mass = 900.0
+
+    over "Chassis"
+    {
+        color3f[] primvars:displayColor = [(0.86, 0.16, 0.10)]
+    }
+
+    over "Wheel_FL" (variants = { string tire = "cleated" }) { }
+    over "Wheel_FR" (variants = { string tire = "cleated" }) { }
+    over "Wheel_RL" (variants = { string tire = "cleated" }) { }
+    over "Wheel_RR" (variants = { string tire = "cleated" }) { }
+
+    over "Motor_FL" { float lunco:motor:stallTorque = 0.78 }
+    over "Motor_FR" { float lunco:motor:stallTorque = 0.78 }
+    over "Motor_RL" { float lunco:motor:stallTorque = 0.78 }
+    over "Motor_RR" { float lunco:motor:stallTorque = 0.78 }
+}

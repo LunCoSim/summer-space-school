@@ -1,0 +1,37 @@
+#usda 1.0
+(
+    defaultPrim = "VisibleConfigurationRace"
+    subLayers = [
+        @visible_configuration_drag_race_v3.usda@
+    ]
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+over "VisibleConfigurationRace"
+{
+    over "Climber"
+    {
+        over "MappingCamera" (active = false) {}
+    }
+    over "Endurance"
+    {
+        over "MappingCamera" (active = false) {}
+    }
+    over "Mapper"
+    {
+        over "MappingCamera" (active = false) {}
+    }
+    over "Scout"
+    {
+        over "MappingCamera" (active = false) {}
+    }
+    over "AllRounder"
+    {
+        over "MappingCamera" (active = false) {}
+    }
+    over "Premium"
+    {
+        over "MappingCamera" (active = false) {}
+    }
+}

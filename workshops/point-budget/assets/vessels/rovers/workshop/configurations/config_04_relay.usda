@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "Config04Relay"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "Config04Relay" (
+    kind = "assembly"
+    doc = "Relay, 40 points: long-range relay 15 + extended battery 15 + equipment mast 10. Basic rover systems are free."
+    prepend references = @lunco://vessels/rovers/workshop/drag/drag_skid_dash.usda@</DragSkidDash>
+)
+{
+    uniform bool lunco:spawnable = true
+
+    def Cube "ExtendedBattery"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (-0.65, 0.90, 0.25)
+        double3 xformOp:scale = (0.62, 0.40, 0.78)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.90, 0.72, 0.08)]
+        bool physics:collisionEnabled = false
+    }
+    def Cylinder "RelayMast"
+    {
+        uniform token axis = "Y"
+        double radius = 0.10
+        double height = 1.65
+        double3 xformOp:translate = (0.45, 1.45, 0.05)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.78, 0.80, 0.84)]
+        bool physics:collisionEnabled = false
+    }
+    def Sphere "RelayDish"
+    {
+        double radius = 0.42
+        double3 xformOp:translate = (0.45, 2.25, 0.05)
+        double3 xformOp:scale = (1.0, 0.28, 1.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.96, 0.82, 0.16)]
+        bool physics:collisionEnabled = false
+    }
+}

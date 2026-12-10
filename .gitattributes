@@ -1,0 +1,9 @@
+# Shell scripts must keep LF endings to run after a Windows checkout or ZIP.
+*.sh   text eol=lf
+
+# Left out of GitHub's "Download ZIP" and of release packages: tooling for
+# contributors and AI agents, not needed to run the twin.
+/skills/       export-ignore
+/AGENTS.md     export-ignore
+/.gitattributes export-ignore
+/.gitignore    export-ignore

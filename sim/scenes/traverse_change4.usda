@@ -1,0 +1,30 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+    doc = """Chang'e-4 / Von Karman (Statio Tianhe), PINNED — the farside run.
+
+    Same wrapper pattern as `traverse_apollo15.usda`: reference the multi-site
+    scene, select the site. See that file for why pinning exists at all.
+
+    `traverse.usda` defaults to `apollo15`, and this file still composes as
+    Chang'e-4 — a variant selection authored on the REFERENCING prim outranks
+    the referenced layer's own (LIVRPS), which is what makes a wrapper a
+    guarantee rather than a hint.
+
+    Use this to demo or drive the second site: the site-neutral lessons
+    (`route_check`, `ss2_follow_route`) read the route from the scene, so they
+    work here unchanged — they measure and drive the 6-waypoint farside line
+    instead of Hadley's 5. The Apollo-15-specific lessons (ss1, ss3, ss4) must
+    NOT load this file; their narration is Hadley's."""
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = {
+        string terrain = "change4"
+    }
+)
+{
+}

@@ -1,0 +1,73 @@
+{
+  "kind": "lunco.runtime-ui-manifest.v1",
+  "surfaces": [
+    {
+      "id": "school-rover",
+      "template": "ui/rover_mission.html",
+      "stylesheet": "ui/rover_mission.css",
+      "namespace": "school-rover",
+      "bindings": {
+        "status": {
+          "source": "status"
+        }
+      },
+      "visible_in_perspective": "sandbox_view",
+      "interactive": true,
+      "draggable": true,
+      "placement": {
+        "mode": "window",
+        "anchor": "top_right",
+        "offset": [
+          -16,
+          132
+        ],
+        "width": 370,
+        "height": 585
+      },
+      "setting": "ui.school_controls",
+      "setting_default": true
+    },
+    {
+      "id": "school-hud-settings",
+      "template": "ui/rover_hud_settings.html",
+      "stylesheet": "ui/rover_mission.css",
+      "namespace": "school-hud-settings",
+      "bindings": {},
+      "setting": "ui.school_hud_settings",
+      "setting_default": false,
+      "visible_in_perspective": "sandbox_view",
+      "modal": true,
+      "dismiss_action": "school.hud_settings",
+      "interactive": true,
+      "placement": {
+        "mode": "viewport",
+        "anchor": "center",
+        "offset": [
+          0,
+          0
+        ],
+        "width": 460,
+        "height": 465
+      }
+    },
+    {
+      "id": "school-hud-button",
+      "template": "ui/rover_hud_button.html",
+      "stylesheet": "ui/rover_hud_button.css",
+      "namespace": "school-hud-button",
+      "bindings": {},
+      "visible_in_perspective": "sandbox_view",
+      "interactive": true,
+      "placement": {
+        "mode": "window",
+        "anchor": "top_right",
+        "offset": [
+          -16,
+          92
+        ],
+        "width": 150,
+        "height": 30
+      }
+    }
+  ]
+}

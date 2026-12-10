@@ -1,0 +1,19 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+)
+
+def Xform "Traverse" (
+    references = @../traverse_apollo15.usda@</Traverse>
+)
+{
+    def Scope "StartupAcceptance" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/modelica_startup.rhai@
+    }
+}

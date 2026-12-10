@@ -1,0 +1,25 @@
+#usda 1.0
+(
+    defaultPrim = "Config01Speedster"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "Config01Speedster" (
+    kind = "assembly"
+    doc = "Speedster, 40 points: high-torque drive 20 + lightweight frame 10 + hard tires 10. Basic rover systems are free."
+    prepend references = @lunco://vessels/rovers/workshop/drag/drag_skid_swift.usda@</DragSkidSwift>
+)
+{
+    uniform bool lunco:spawnable = true
+
+    def Cube "LightweightFairing"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.85, 0.15)
+        double3 xformOp:scale = (1.45, 0.24, 0.85)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.10, 0.82, 0.96)]
+        bool physics:collisionEnabled = false
+    }
+}

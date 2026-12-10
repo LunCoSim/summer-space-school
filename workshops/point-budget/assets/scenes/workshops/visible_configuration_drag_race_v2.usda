@@ -1,0 +1,116 @@
+#usda 1.0
+(
+    defaultPrim = "VisibleConfigurationRace"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "VisibleConfigurationRace" (
+    kind = "assembly"
+    doc = "Camera-first close drag race for ten visibly different point-budget rover configurations."
+    prepend apiSchemas = ["LunCoCatalogAPI"]
+)
+{
+    uniform bool lunco:spawnable = false
+
+    # IMPORTANT: this must be authored before every rover reference. Offscreen
+    # recording selects the first authored scene camera during traversal.
+    def Camera "CloseRaceCamera"
+    {
+        custom double3 lunco:cameraLookAt = (0.0, 0.8, 4.0)
+        double3 xformOp:translate = (0.0, 24.0, 32.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        float focalLength = 26.0
+        float2 clippingRange = (0.1, 100000.0)
+    }
+
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, -1, 0)
+        float physics:gravityMagnitude = 1.62
+    }
+
+    def Scope "PhysicsMaterials"
+    {
+        def Material "Regolith" (prepend apiSchemas = ["PhysicsMaterialAPI"])
+        {
+            float physics:dynamicFriction = 1.0
+            float physics:staticFriction = 1.0
+        }
+    }
+
+    def Cube "Ground" (prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"])
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, -0.5, 3.0)
+        double3 xformOp:scale = (54.0, 1.0, 42.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.28, 0.27, 0.26)]
+        bool physics:collisionEnabled = true
+        rel material:binding:physics = </VisibleConfigurationRace/PhysicsMaterials/Regolith>
+    }
+
+    def Cube "StartLine"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.03, 14.0)
+        double3 xformOp:scale = (52.0, 0.06, 0.42)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.94, 0.86, 0.16)]
+    }
+
+    def Cube "FinishLine"
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0.0, 0.03, -6.0)
+        double3 xformOp:scale = (52.0, 0.06, 0.52)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.90, 0.12, 0.08)]
+    }
+
+    def Cube "Lane01" { double size = 1.0 double3 xformOp:translate = (-20.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane02" { double size = 1.0 double3 xformOp:translate = (-15.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane03" { double size = 1.0 double3 xformOp:translate = (-10.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane04" { double size = 1.0 double3 xformOp:translate = (-5.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane05" { double size = 1.0 double3 xformOp:translate = (0.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane06" { double size = 1.0 double3 xformOp:translate = (5.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane07" { double size = 1.0 double3 xformOp:translate = (10.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane08" { double size = 1.0 double3 xformOp:translate = (15.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+    def Cube "Lane09" { double size = 1.0 double3 xformOp:translate = (20.0, 0.015, 4.0) double3 xformOp:scale = (0.08, 0.03, 28.0) uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"] color3f[] primvars:displayColor = [(0.62, 0.61, 0.58)] }
+
+    def Xform "Speedster" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_01_speedster_final.usda@</Config01SpeedsterFinal>) { double3 xformOp:translate = (-22.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Climber" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_02_climber.usda@</Config02Climber>) { double3 xformOp:translate = (-17.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Endurance" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_03_endurance.usda@</Config03Endurance>) { double3 xformOp:translate = (-12.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Relay" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_04_relay.usda@</Config04Relay>) { double3 xformOp:translate = (-7.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Mapper" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_05_mapper.usda@</Config05Mapper>) { double3 xformOp:translate = (-2.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Hauler" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_06_hauler.usda@</Config06Hauler>) { double3 xformOp:translate = (2.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Armored" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_07_armored.usda@</Config07Armored>) { double3 xformOp:translate = (7.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Scout" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_08_scout.usda@</Config08Scout>) { double3 xformOp:translate = (12.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "AllRounder" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_09_all_rounder.usda@</Config09AllRounder>) { double3 xformOp:translate = (17.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+    def Xform "Premium" (prepend references = @lunco://vessels/rovers/workshop/configurations/config_10_premium.usda@</Config10Premium>) { double3 xformOp:translate = (22.5, 1.5, 14.0) uniform token[] xformOpOrder = ["xformOp:translate"] }
+
+    def DistantLight "Sun"
+    {
+        float inputs:intensity = 128000
+        float inputs:angle = 0.53
+        double3 xformOp:rotateXYZ = (-28.0, 30.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def Xform "Avatar" (prepend apiSchemas = ["LunCoAvatarAPI"])
+    {
+        uniform bool lunco:avatar = true
+        uniform token lunco:cameraMode = "freeflight"
+        double3 lunco:cameraLookAt = (0.0, 0.8, 4.0)
+        double3 xformOp:translate = (0.0, 24.0, 32.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Scope "Scenario"
+    {
+        def Scope "Race" (prepend apiSchemas = ["LunCoProgramAPI"])
+        {
+            uniform asset info:sourceAsset = @lunco://scenarios/workshops/visible_configuration_drag_race.rhai@
+        }
+    }
+}

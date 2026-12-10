@@ -1,0 +1,46 @@
+#usda 1.0
+(
+    defaultPrim = "DragRockerBalanced"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "DragRockerBalanced" (
+    kind = "assembly"
+    doc = "45-point Drag Rocker Balanced: a medium-light six-wheel profile with regolith tires."
+    prepend references = @lunco://vessels/rovers/workshop/competition_scout_climber.usda@</CompetitionScoutClimber>
+)
+{
+    uniform bool lunco:spawnable = true
+    float physics:mass = 1250.0
+
+    over "Body"
+    {
+        color3f[] primvars:displayColor = [(0.12, 0.34, 0.88)]
+    }
+
+    over "RockerL"
+    {
+        over "Wheel_FL" (variants = { string tire = "regolith" }) { }
+        over "Motor_FL" { float lunco:motor:stallTorque = 0.60 }
+    }
+    over "RockerR"
+    {
+        over "Wheel_FR" (variants = { string tire = "regolith" }) { }
+        over "Motor_FR" { float lunco:motor:stallTorque = 0.60 }
+    }
+    over "BogieL"
+    {
+        over "Wheel_ML" (variants = { string tire = "regolith" }) { }
+        over "Wheel_RL" (variants = { string tire = "regolith" }) { }
+        over "Motor_ML" { float lunco:motor:stallTorque = 0.60 }
+        over "Motor_RL" { float lunco:motor:stallTorque = 0.60 }
+    }
+    over "BogieR"
+    {
+        over "Wheel_MR" (variants = { string tire = "regolith" }) { }
+        over "Wheel_RR" (variants = { string tire = "regolith" }) { }
+        over "Motor_MR" { float lunco:motor:stallTorque = 0.60 }
+        over "Motor_RR" { float lunco:motor:stallTorque = 0.60 }
+    }
+}

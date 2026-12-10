@@ -1,0 +1,11 @@
+#usda 1.0
+(
+    defaultPrim = "VisibleConfigurationRace"
+    subLayers = [
+        @visible_configuration_ramp_test_v1.usda@
+    ]
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# Canonical entry point for the extended 42 m ramp comparison.

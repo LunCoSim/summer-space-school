@@ -1,0 +1,18 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1
+    doc = """Mare Ingenii Farside Lava Tube Pit (2 m/px LROC NAC DTM), PINNED.
+
+    References the multi-site traverse.usda scene and pins the 'ingeniipit' terrain variant."""
+)
+
+def Xform "Traverse" (
+    prepend references = @./traverse.usda@</Traverse>
+    variants = {
+        string terrain = "ingeniipit"
+    }
+)
+{
+}

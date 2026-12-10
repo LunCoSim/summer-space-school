@@ -1,0 +1,79 @@
+#usda 1.0
+(
+    defaultPrim = "Lunokhod2AntennaMountTop"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+# Static top-view companion for checking the deck mount, dish/feed axis, mast,
+# and roof radio together in one production camera capture.
+def Xform "Lunokhod2AntennaMountTop" (
+    kind = "assembly"
+)
+{
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+        double3 xformOp:rotateXYZ = (-35.0, 40.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+
+    def DomeLight "ReviewFill"
+    {
+        float inputs:intensity = 3500.0
+        float inputs:exposure = 0.0
+        color3f inputs:color = (0.55, 0.60, 0.70)
+    }
+
+    def Cube "Ground" (
+        prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"]
+    )
+    {
+        double size = 1.0
+        double3 xformOp:translate = (0, -0.5, 0)
+        double3 xformOp:scale = (30.0, 1.0, 30.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.36, 0.34, 0.30)]
+        bool physics:collisionEnabled = true
+    }
+
+    def Xform "RoverEasy" (
+        prepend references = @../../rovers/lunokhod2.usda@</Lunokhod2>
+        variants = { string variation = "easy" }
+    )
+    {
+        bool physics:rigidBodyEnabled = false
+        double3 xformOp:translate = (0.0, 0.9, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+
+        over "Antenna"
+        {
+            over "YawHead" {
+                bool physics:rigidBodyEnabled = false
+                over "DishGimbal" { bool physics:rigidBodyEnabled = false }
+            }
+            over "EarthTrackerController" (active = false) { }
+            over "YawJoint" (active = false) { }
+            over "ElevationJoint" (active = false) { }
+        }
+    }
+
+    def Camera "TopCamera" (
+        prepend references = @lunco://components/cameras/visual_review_camera.usda@</VisualReviewCamera>
+    )
+    {
+        double3 lunco:cameraLookAt = (0.0, 0.9, 0.0)
+        double3 xformOp:translate = (0.0, 7.0, 0.1)
+        float focalLength = 38.0
+        float exposure:fStop = 16.0
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+
+    def Scope "CameraTrack" (
+        prepend apiSchemas = ["LunCoCameraTrackAPI"]
+    )
+    {
+        token lunco:activeCamera.timeSamples = { 0: "TopCamera" }
+    }
+}

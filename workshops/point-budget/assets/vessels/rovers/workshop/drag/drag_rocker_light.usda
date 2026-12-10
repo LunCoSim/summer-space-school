@@ -1,0 +1,46 @@
+#usda 1.0
+(
+    defaultPrim = "DragRockerLight"
+    upAxis = "Y"
+    metersPerUnit = 1
+)
+
+def Xform "DragRockerLight" (
+    kind = "assembly"
+    doc = "40-point Drag Rocker Light: the lightest six-wheel race profile with hard tires."
+    prepend references = @lunco://vessels/rovers/workshop/competition_scout_climber.usda@</CompetitionScoutClimber>
+)
+{
+    uniform bool lunco:spawnable = true
+    float physics:mass = 1100.0
+
+    over "Body"
+    {
+        color3f[] primvars:displayColor = [(0.96, 0.40, 0.06)]
+    }
+
+    over "RockerL"
+    {
+        over "Wheel_FL" (variants = { string tire = "hard" }) { }
+        over "Motor_FL" { float lunco:motor:stallTorque = 0.50 }
+    }
+    over "RockerR"
+    {
+        over "Wheel_FR" (variants = { string tire = "hard" }) { }
+        over "Motor_FR" { float lunco:motor:stallTorque = 0.50 }
+    }
+    over "BogieL"
+    {
+        over "Wheel_ML" (variants = { string tire = "hard" }) { }
+        over "Wheel_RL" (variants = { string tire = "hard" }) { }
+        over "Motor_ML" { float lunco:motor:stallTorque = 0.50 }
+        over "Motor_RL" { float lunco:motor:stallTorque = 0.50 }
+    }
+    over "BogieR"
+    {
+        over "Wheel_MR" (variants = { string tire = "hard" }) { }
+        over "Wheel_RR" (variants = { string tire = "hard" }) { }
+        over "Motor_MR" { float lunco:motor:stallTorque = 0.50 }
+        over "Motor_RR" { float lunco:motor:stallTorque = 0.50 }
+    }
+}

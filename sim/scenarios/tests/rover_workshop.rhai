@@ -1,0 +1,94 @@
+// Student UI semantics and native geometric outage, through the production scene.
+const E="/Traverse/Rover/Electrical";
+const SCREEN="/Traverse/TeachingScreen";
+fn simulation_dependencies(me,ctx) {
+    #{modelica_entities:[find_path(E)],entity_reads:[find_path("/Traverse/Rover/MastYawJoint")],entity_writes:[find_path(SCREEN)],query_reads:["QueryUsdPrim"],required_inputs:[]}
+}
+fn action(name){emit("runtime.ui.action",#{action:"school."+name,parameters:#{}});}
+fn on_start(me,ctx){this.e=find_path(E);this.phase=-5;this.t=0.0;this.done=false;this.checks=photo_policy_checks();this.results=[];this.mast_peak=0.0;}
+fn check(v,text){t_true(v,text)}
+fn on_tick(me,ctx){
+    if this.done{return;}this.t+=dt();let e=this.e;
+    if this.phase==-2 {this.mast_peak=max(this.mast_peak,get(e,"mast_power_w"));}
+    if this.phase==-5 && this.t>4.0 {
+        this.checks.push(check(get(e,"science_power_w")==0.0 && get(e,"hazard_power_w")>5.9,"off science cameras draw zero while enabled hazards draw solved power"));
+        action("hazards");this.phase=-4;this.t=0.0;
+    }else if this.phase==-4 && this.t>1.0 {
+        this.checks.push(check(get(e,"hazard_bps")==0.0 && get(e,"hazard_power_w")==0.0,"hazard switch stops both acquisition and electrical demand"));
+        action("hazards");this.phase=-3;this.t=0.0;
+    }else if this.phase==-3 && this.t>4.0 {
+        this.checks.push(check(get(e,"hazard_bps")==1000000.0 && get(e,"hazard_power_w")>5.9,"hazard switch restores powered acquisition"));
+        action("pan_left");this.phase=-2;this.t=0.0;
+    }else if this.phase==-2 && this.t>4.0 {
+        this.checks.push(check(this.mast_peak>8.0 && get(e,"mast_power_w")<0.6,"mast electrical demand rises during slew and returns to controller standby"));
+        this.checks.push(check(get(e,"science_bps")==0.0 && abs(get(e,"camera_pan_rad")-PI()/6.0)<0.02,"mast slews while science acquisition is idle"));
+        this.checks.push(check(abs(get(find_path("/Traverse/Rover/MastYawJoint"),"angle")-PI()/6.0)<0.12,"idle mast action reaches the native physical joint"));
+        this.held_pan=get(e,"camera_pan_rad");action("payload");action("pan_left");this.phase=-1;this.t=0.0;
+    }else if this.phase==-1 && this.t>3.0 {
+        this.checks.push(check(abs(get(e,"camera_pan_rad")-this.held_pan)<0.02,"payload-off mast retains position despite a new request"));
+        action("payload");action("home");this.phase=0;this.t=0.0;
+    }else if this.phase==0 && this.t>4.0 {
+        this.checks.push(check(abs(get(e,"camera_pan_rad"))<0.02,"home returns the idle mast after payload power is restored"));
+        this.checks.push(check(get(e,"link_connected")>0.99 && get(e,"link_capacity_bps")>1.0e6,"workshop begins with a real clear base link"));
+        this.checks.push(check(get(e,"science_bps")==0.0 && get(e,"obc_power_w")>19.0,"idle science and powered OBC match the entry mode"));
+        action("science");action("transmit");this.phase=1;this.t=0.0;
+    }else if this.phase==1 && this.t>4.0 {
+        this.checks.push(check(get(e,"science_bps")==4000000.0 && get(e,"link_capacity_bps")==0.0,"Observe and radio-quiet actions command actual models"));
+        this.checks.push(check(get(e,"science_power_w")>7.9,"on science cameras draw their declared electrical load"));
+        this.checks.push(check(get(e,"link_connected")>0.99,"radio quiet does not falsify geometric visibility"));
+        this.checks.push(check(get(e,"stored_gb")>0.001 && get(e,"collected_mb")>1.0,"quiet observations collect retained data"));
+        this.checks.push(check(abs(get(e,"collected_mb")-get(e,"delivered_mb")-get(e,"stored_gb")*1000.0)<0.01,"accepted data equals delivered plus retained MB"));
+        action("payload");this.phase=2;this.t=0.0;
+    }else if this.phase==2 && this.t>3.0 {
+        this.checks.push(check(get(e,"science_bps")==0.0 && get(e,"radiation_valid")==0.0,"payload action removes acquisition and measurement validity"));
+        this.checks.push(check(get(e,"hazard_bps")>0.0 && get(e,"obc_power_w")>19.0,"essential OBC and hazard services survive"));
+        action("payload");action("transmit");
+        // Move the authored opaque prop across the live rover-to-base sight line.
+        cmd("MoveEntity",#{entity_id:find_path(SCREEN),translation:[-381.0,-1916.4,-381.0]});
+        this.phase=3;this.t=0.0;
+    }else if this.phase==3 && this.t>4.0 {
+        this.checks.push(check(get(e,"link_connected")<0.01 && get(e,"link_capacity_bps")<1.0,"native screen occlusion removes actual radio service"));
+        this.checks.push(check(get(e,"stored_gb")>0.0 && abs(get(e,"collected_mb")-get(e,"delivered_mb")-get(e,"stored_gb")*1000.0)<0.01,"occluded observations remain onboard and conserve the data ledger: stored="+get(e,"stored_gb")+" GB"));
+        cmd("MoveEntity",#{entity_id:find_path(SCREEN),translation:[-380.0,-1916.4,-368.0]});
+        action("science");this.phase=4;this.t=0.0;
+    }
+    if this.phase==4 && this.t>5.0 {
+        this.checks.push(check(get(e,"link_connected")>0.99 && get(e,"link_capacity_bps")>1.0e6,"moving around the screen restores native link capacity"));
+        this.checks.push(check(get(e,"stored_gb")<0.0001 && get(e,"delivered_mb")>1.0,"restored service drains retained data"));
+        action("trial_start");action("science");action("trial_finish");this.phase=5;this.t=0.0;
+    }else if this.phase==5 && this.t>2.0 {
+        this.checks.push(check(this.results.len()==0,"finish rejects a run before 20 MB delivery"));
+        action("trial_start");this.phase=6;this.t=0.0;
+    }else if this.phase==6 && this.t>35.0 {
+        action("trial_finish");this.phase=7;this.t=0.0;
+    }else if this.phase==7 && this.t>2.0 {
+        this.checks.push(check(this.results.len()==1 && this.results[0].delivered_mb>=20.0,"first result survives in the comparison card"));
+        action("trial_start");action("science");this.phase=8;this.t=0.0;
+    }else if this.phase==8 && this.t>36.0 {
+        action("trial_finish");this.phase=9;this.t=0.0;
+    }else if this.phase==9 && this.t>2.0 {
+        this.checks.push(check(this.results.len()==2 && this.results[0].attempt==1 && this.results[1].attempt==2,"two attempts retain comparable outcome rows"));
+        this.checks.push(check(get(e,"science_bps")==0.0 && get(e,"link_capacity_bps")>0.0,"finish leaves acquisition stopped and downlink available"));
+        this.done=true;report_verdict(this.checks,"ROVER WORKSHOP","ROVER_WORKSHOP");
+    }
+}
+
+fn on_event(me,evt,ctx){if evt.name=="school.workshop.result" {this.results.push(evt.value);}}
+
+fn photo_policy_checks() {
+    let checks=[];
+    let facts=#{powered:true,unobstructed:true,target:[0.0,0.0,0.0],position:[0.0,0.0,20.0],forward:[0.0,0.0,-1.0],previous:[]};
+    let wide=school_photo_survey::assess(facts);
+    checks.push(t_true(wide.ok && wide.role=="wide context","survey accepts a powered, framed wide image"));
+    facts.powered=false;checks.push(t_true(!school_photo_survey::assess(facts).ok,"survey rejects unpowered acquisition"));facts.powered=true;
+    facts.unobstructed=false;checks.push(t_true(!school_photo_survey::assess(facts).ok,"survey rejects an occluded target"));facts.unobstructed=true;
+    facts.forward=[1.0,0.0,0.0];checks.push(t_true(!school_photo_survey::assess(facts).ok,"survey rejects a target outside the centre framing cone"));facts.forward=[0.0,0.0,-1.0];
+    facts.previous=[wide];checks.push(t_true(!school_photo_survey::assess(facts).ok,"repeated pose cannot complete another photograph"));
+    facts.position=[8.0,0.0,6.0];facts.forward=[-0.8,0.0,-0.6];let close=school_photo_survey::assess(facts);
+    checks.push(t_true(close.ok && close.role=="close detail","second side supplies a close detail with sufficient baseline"));
+    facts.previous.push(close);facts.position=[-12.0,0.0,0.0];facts.forward=[1.0,0.0,0.0];
+    checks.push(t_true(school_photo_survey::assess(facts).ok,"third side completes the multi-angle geometry"));
+    let route=query("QueryUsdPrim",#{path:"/Traverse/Route/W0",attrs:["lunco:billboard"]});
+    checks.push(t_true(route.attrs["lunco:billboard"]==true,"waypoint labels remain enabled in the composed workshop"));
+    checks
+}
