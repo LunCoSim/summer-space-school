@@ -767,11 +767,11 @@ def Xform "Lunokhod2" (
     )
     {
         custom double inputs:target_mount_x
-        double inputs:target_mount_x.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_mount_x>
+        double inputs:target_mount_x.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_direction_x>
         custom double inputs:target_mount_y
-        double inputs:target_mount_y.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_mount_y>
+        double inputs:target_mount_y.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_direction_y>
         custom double inputs:target_mount_z
-        double inputs:target_mount_z.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_mount_z>
+        double inputs:target_mount_z.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_direction_z>
         uniform token collection:components:expansionRule = "explicitOnly"
         rel collection:components:includes = [</Lunokhod2/Battery>, </Lunokhod2/SolarPanel>, </Lunokhod2/Motor_L0>, </Lunokhod2/Motor_R0>, </Lunokhod2/Motor_L1>, </Lunokhod2/Motor_R1>, </Lunokhod2/Motor_L2>, </Lunokhod2/Motor_R2>, </Lunokhod2/Motor_L3>, </Lunokhod2/Motor_R3>, </Lunokhod2/TorqueSource_L0>, </Lunokhod2/TorqueSource_R0>, </Lunokhod2/TorqueSource_L1>, </Lunokhod2/TorqueSource_R1>, </Lunokhod2/TorqueSource_L2>, </Lunokhod2/TorqueSource_R2>, </Lunokhod2/TorqueSource_L3>, </Lunokhod2/TorqueSource_R3>, </Lunokhod2/Gearbox_L0>, </Lunokhod2/Gearbox_R0>, </Lunokhod2/Gearbox_L1>, </Lunokhod2/Gearbox_R1>, </Lunokhod2/Gearbox_L2>, </Lunokhod2/Gearbox_R2>, </Lunokhod2/Gearbox_L3>, </Lunokhod2/Gearbox_R3>, </Lunokhod2/Shaft_L0>, </Lunokhod2/Shaft_R0>, </Lunokhod2/Shaft_L1>, </Lunokhod2/Shaft_R1>, </Lunokhod2/Shaft_L2>, </Lunokhod2/Shaft_R2>, </Lunokhod2/Shaft_L3>, </Lunokhod2/Shaft_R3>, </Lunokhod2/EPS>, </Lunokhod2/FlightComputer>, </Lunokhod2/MastDrive>, </Lunokhod2/Dosimeter>, </Lunokhod2/Recorder>, </Lunokhod2/ScienceCamera>, </Lunokhod2/HazardCameras>, </Lunokhod2/EquipmentThermal>, </Lunokhod2/Radio>, </Lunokhod2/Transmitter>]
         float inputs:drive_left
@@ -1130,7 +1130,7 @@ def Xform "Lunokhod2" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolTransmitter.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolTransmitter.mo@
         custom double inputs:tx_active = 0.0
         double inputs:tx_active.connect = </Lunokhod2/Radio.outputs:tx_active>
         custom double outputs:available_rf_power_w = 0.0

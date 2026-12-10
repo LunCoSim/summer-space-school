@@ -165,7 +165,7 @@ for index in "${!sources[@]}"; do
     source="${sources[${index}]}"
     lesson="${labels[${index}]}"
     echo "==> ${source}"
-    api_command RunScenarioAsset "{\"target\":${scene_target},\"source_asset\":\"${source}\",\"reload_policy\":\"Restart\"}"
+    api_command RunScenarioAsset "{\"target\":${scene_target},\"source_asset\":\"${source}\",\"reload_policy\":\"restart\"}"
     # A fixed sleep can race asynchronous scene/model startup and hide a broken
     # on_start. Wait for the authored scenario startup event, which
     # is emitted by on_start, before advancing the lesson.

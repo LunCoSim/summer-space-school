@@ -87,7 +87,7 @@ def Xform "Lunokhod2Physics" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/lunokhod2_physics.rhai@
+            uniform asset info:sourceAsset = @twin:/sim/scenarios/tests/lunokhod2_physics.rhai@
         }
     }
 }

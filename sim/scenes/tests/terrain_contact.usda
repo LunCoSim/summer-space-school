@@ -15,6 +15,6 @@ def Xform "Traverse" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/terrain_contact.rhai@
+        uniform asset info:sourceAsset = @twin:/sim/scenarios/tests/terrain_contact.rhai@
     }
 }

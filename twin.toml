@@ -10,19 +10,18 @@ scenes = [
     "sim/scenes/tests/*.usda",
 ]
 
-[settings]
-# Open the authored scene instead of restoring local .lunco/runtime edits.
-"usd.runtime_persistence" = false
-"ui.school_controls" = true
-"ui.school_hud_settings" = false
-
 [sysml]
 root = "sim/requirements/rover_mission.sysml"
 paths = ["sim/requirements"]
 
-[verification]
 [[verification.cases]]
 name = "SchoolRoverMission::missionSystems"
 scene = "sim/scenes/tests/rover_mission_systems.usda"
 script = "sim/scenarios/tests/rover_mission_systems.rhai"
 verdict_channel = "ROVER_MISSION_SYSTEMS"
+
+[settings]
+"ui.camera_status" = true
+"ui.school_controls" = true
+"ui.school_hud_settings" = false
+"usd.runtime_persistence" = false

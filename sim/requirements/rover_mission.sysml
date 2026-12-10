@@ -17,7 +17,7 @@ package SchoolRoverMission {
     }
     part missionBrief : EvidenceSource {
         attribute role : EvidenceSourceRole = EvidenceSourceRole::Reference;
-        attribute locator : SourceLocator = "twin://SummerSpaceSchool/sim/rovers/ROVER_MISSION.md";
+        attribute locator : SourceLocator = "twin:/sim/rovers/ROVER_MISSION.md";
     }
 
     part def Rover {

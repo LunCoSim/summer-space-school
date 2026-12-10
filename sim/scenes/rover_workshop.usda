@@ -162,7 +162,6 @@ def Xform "Traverse" (
     def Xform "TeachingScreen" (
         prepend references = @lunco://props/wall.usda@</Wall>
         doc = "Optional 6 x 3.6 x 0.6 m teaching prop, hidden at startup. Blocks the real local-base radio sight line. Enable in HUD settings or demo step 3; drive north beyond z=-367 m, then around its edge for recovery. Not rover or Apollo hardware."
-        active = false
         prepend apiSchemas = ["LunCoBillboardAPI"]
     )
     {
@@ -173,6 +172,7 @@ def Xform "Traverse" (
         string lunco:billboard:text = "TEACHING SCREEN\nBlocks the local base link"
         float lunco:billboard:offsetY = 2.200000047683716
         float lunco:billboard:fadeEnd = 45.0
+        token visibility = "invisible"
     }
     over "Avatar"
     {
@@ -186,7 +186,7 @@ def Xform "Traverse" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/rover_workshop.rhai@
+            uniform asset info:sourceAsset = @twin:/sim/scenarios/rover_workshop.rhai@
         }
         def Scope "HudSettings" (
             prepend apiSchemas = ["LunCoUiSchemaAPI"]

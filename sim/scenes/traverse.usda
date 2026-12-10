@@ -643,7 +643,7 @@ def Xform "Traverse" (
         uniform string lunco:policy:seam = "rbac.authorize"
         uniform string lunco:policy:entry = "allow"
         uniform bool lunco:policy:deterministic = true
-        asset info:sourceAsset = @twin://SummerSpaceSchool/sim/tutorials/teleop_policy.rhai@
+        asset info:sourceAsset = @twin:/sim/tutorials/teleop_policy.rhai@
     }
     def Xform "Base" (
         prepend references = @lunco://structures/comms_mast.usda@</CommsMast>

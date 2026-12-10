@@ -1,4 +1,14 @@
-# Terrain — baked lunar territories for this twin
+# Terrain data for this Twin
+
+On first launch, choose **Download and prepare** in the startup prompt. The
+four Apollo 15 entries supply ground terrain, surface imagery, surface
+normals and the slope overlay bound by the terrain material. Other candidate sites and reference maps are optional. Preparation
+runs while the app stays open; required terrain holds physics until ready.
+A reboot is unnecessary.
+
+Use **Settings → Data & libraries** for progress, source links, failure details,
+retry, Rebuild, and Reload scene after a deliberate rebuild. LunCoSim includes
+its UI fonts. Earth and Moon imagery is an optional download.
 
 Every site the runtime DEM reader can load is materialised under this Twin's
 generated `.cache/terrain/` folder. A scene references one by the logical USD
@@ -10,7 +20,7 @@ asset cache. A baked site looks like:
 terrain/<site>/
   .bakekey                     # content-address stamp of the bake that made this site
   materials/textures/
-    heightmap.tif              # square float32 GeoTIFF, metres, georef in its tags
+    heightmap.tif              # square float64 GeoTIFF, metres, georef in its tags
     ortho.png                  # (optional) real orthophoto crop  → albedo layer
     normal.png                 # (optional) world-space normal map → normal layer
     slope.png                  # (optional) LROC colorized slope   → mineral layer
@@ -48,9 +58,8 @@ Optional QGIS/GDAL extras (custom-sun hillshade, slope ramps at Lunokhod
 tiers, contours): `scripts/make_maps_qgis.sh <site>` — needs `gdaldem` on
 PATH; the default pipeline above never does.
 
-Polar-stereographic products (Malapert, Nobile, Shackleton ridge, Vikram,
-all PGDA LOLA sites) are **download-only** for now: the crop affine is
-equirectangular and refuses them loudly rather than mis-projecting (doc
-`docs/design/17_LOCATION_CANDIDATES.md`, "Pipeline gates"). Site picks, teaching value
+Polar-stereographic products listed without processing steps remain source-only
+entries. The engine supports spherical polar GeoTIFF processing when a recipe
+declares its crop and output contract. Site picks, teaching value
 and per-site gotchas: same doc. Ground truth for the shipped Apollo 15 crop:
-`docs/SURVEY.md` / `docs/TERRAIN_REPORT.md`.
+`SURVEY.md` / `TERRAIN_REPORT.md` (in this folder).

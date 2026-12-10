@@ -92,7 +92,7 @@ change width, text size and dragging for the current scene. Main controls are
 draggable through the authored surface header. The Twin-owned `ui/` manifest,
 HTML and CSS supply the editable layout and button catalog.
 
-The opaque teaching screen is hidden in the opening view. Enable it in HUD settings or advance to demonstration step 3. Its label identifies it as a teaching prop, and its actual native occlusion drives the base-link result.
+The opaque teaching screen is hidden in the opening view. Enable it in HUD settings or advance to demonstration step 3. Its label identifies it as a teaching prop, and the classroom control switches visibility, physical contact and native radio occlusion together. Retracting the screen restores the radio path even when the rover stays behind it. Both this control and **Systems cutaway** operate live and leave the USD document generation unchanged.
 
 The main outside view starts on the dedicated upright `WorkshopView` camera. **Main view home** returns there; **Outside follow** switches to the existing surface-aware rover-follow controller. Navigation camera motion and mast inversion are separate controls.
 

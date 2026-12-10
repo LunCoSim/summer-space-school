@@ -18,10 +18,11 @@ This whole repository is the twin: open its folder in LunCoSim.
 
    - **Recommended:** the latest ZIP from
      [this repository's releases](https://github.com/LunCoSim/summer-space-school/releases).
-     It includes the lunar terrain, ready to use.
+     It includes the lunar terrain, so it also works offline.
    - Or **Code → Download ZIP** on GitHub, or
      `git clone https://github.com/LunCoSim/summer-space-school.git`.
-     These don't include the terrain (see [Terrain data](#terrain-data)).
+     LunCoSim then downloads the terrain on first launch
+     (see [Terrain data](#terrain-data)).
 
 3. **Open it.** Start LunCoSim, choose **File → Open Folder/Twin…** and select
    the unpacked folder (the one containing `twin.toml`). The rover workshop
@@ -48,7 +49,10 @@ The real lunar terrain is generated data, so it is **not committed** to the
 repository. It lives in `.cache/terrain/` inside the twin folder. Without it,
 the traverse scenes have no terrain. The rover workshop scene doesn't need it.
 
-- **Easiest:** use the release ZIP, which already contains it.
+- **Easiest:** open the twin and choose **Download and prepare** when LunCoSim
+  asks on first launch. Progress, retries and rebuilds are under
+  **Settings → Data & libraries**. See [docs/terrain.md](docs/terrain.md).
+- **Offline:** use the release ZIP, which already contains it.
 - **For a workshop:** prepare one folder with its `.cache/` and copy it to each
   machine. Don't have every laptop download it over venue Wi-Fi.
 - **To generate it,** you need a LunCoSim source checkout, because the

@@ -1,20 +1,35 @@
 // Classroom mission policy. Continuous equipment behavior stays in Modelica.
 const ROOT = "/Traverse/Rover";
 const HUD = "school-workshop";
+const SCREEN = "/Traverse/TeachingScreen";
+fn hull_parts(me) {
+    let parts = [];
+    for name in ["HullSkin", "FrontBlanket", "RearBlanket"] {
+        parts.push(find_path_in_stage(me, ROOT + "/" + name));
+    }
+    parts
+}
 fn simulation_dependencies(me,ctx) {
-    #{modelica_entities:[find_path(ROOT),find_path(ROOT+"/Electrical")],
-      entity_reads:[find_path(ROOT),find_path(ROOT+"/MastPan/MastTilt/StereoLeft"),find_path(ROOT+"/MastPan/MastTilt/StereoRight"),find_path(ROOT+"/HazCamFrontL/View"),find_path(ROOT+"/HazCamRearL/View"),find_path("/Traverse/SurveyTarget")],
-      entity_writes:[],query_reads:["QueryUsdPrim","Raycast","TerrainRaycast"],required_inputs:[]}
+    let targets = hull_parts(me);
+    targets.push(find_path_in_stage(me, SCREEN));
+    targets.push(find_path_in_stage(me, SCREEN + "/Body"));
+    #{modelica_entities:[find_path_in_stage(me, ROOT),find_path_in_stage(me, ROOT+"/Electrical")],
+      entity_reads:[find_path_in_stage(me, ROOT),find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoLeft"),find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoRight"),find_path_in_stage(me, ROOT+"/HazCamFrontL/View"),find_path_in_stage(me, ROOT+"/HazCamRearL/View"),find_path_in_stage(me, "/Traverse/SurveyTarget")],
+      entity_writes:targets,query_reads:["Raycast","TerrainRaycast"],required_inputs:[]}
 }
 fn checked(result) { if !result.ok { throw "Workshop command rejected: "+result; } result }
 fn write(e, values) { checked(cmd("SetPorts",#{target:e,writes:values})); }
-fn show_feed(path,label) {
-    if !is_unattended() { checked(cmd("SetCameraFeed",#{source:find_path(ROOT+path),label:label})); }
+fn show_feed(me,path,label) {
+    if !is_unattended() { checked(cmd("SetCameraFeed",#{source:find_path_in_stage(me, ROOT+path),label:label})); }
 }
 fn on_start(me,ctx) {
-    this.e=find_path(ROOT+"/Electrical"); this.rover=find_path(ROOT);
-    this.doc=query("QueryUsdPrim",#{path:usd_path(me)}).doc_id;
-    this.pan=get(this.e,"pan_command_rad");this.tilt=get(this.e,"tilt_command_rad");this.observe=get(this.e,"science_request")>0.5;this.hazards=get(this.e,"hazard_request")>0.5;this.transmit=get(this.e,"transmit_request")>0.5;this.payload=get(this.e,"payload_request")>0.5;this.exposure=false;this.cutaway=false;this.screen=query("QueryUsdPrim",#{path:"/Traverse/TeachingScreen"}).active;
+    this.e=find_path_in_stage(me, ROOT+"/Electrical"); this.rover=find_path_in_stage(me, ROOT);
+    this.hull = hull_parts(me);
+    this.screen_root = find_path_in_stage(me, SCREEN);
+    this.screen_body = find_path_in_stage(me, SCREEN + "/Body");
+    cutaway(this.hull, false);
+    screen(this.screen_root, this.screen_body, false);
+    this.pan=get(this.e,"pan_command_rad");this.tilt=get(this.e,"tilt_command_rad");this.observe=get(this.e,"science_request")>0.5;this.hazards=get(this.e,"hazard_request")>0.5;this.transmit=get(this.e,"transmit_request")>0.5;this.payload=get(this.e,"payload_request")>0.5;this.exposure=false;this.cutaway=false;this.screen=false;
     this.hud_groups=load_hud_groups();
     if get_twin_setting("ui.school_hud_settings")==true {set_twin_setting("ui.school_hud_settings",false);}
     this.photos=[];this.photo_pending=();this.photo_sequence=0;this.photo_complete=false;
@@ -27,25 +42,31 @@ fn on_start(me,ctx) {
         checked(guided_hud_actions(HUD,"rover_workshop","action",[#{id:"intro",label:"3-minute demonstration: next step",enabled:true}]));
         checked(possess(this.rover));
         checked(cmd("SetUserCamera",#{name:"/Traverse/WorkshopView"}));
-        show_feed("/MastPan/MastTilt/StereoLeft","MAST · rendered live view");
+        show_feed(me,"/MastPan/MastTilt/StereoLeft","MAST · rendered live view");
     }
     this.task=forever(seq([once(|m| {let next=sample(m,this);for k in next.keys(){this[k]=next[k];}}),wait(0.5)]));
 }
-fn cutaway(doc,on) {
-    let ops=[];for part in ["HullSkin","FrontBlanket","RearBlanket"] {ops.push(#{SetAttribute:#{edit_target:"@view@",path:ROOT+"/"+part,name:"visibility",type_name:"token",value:if on {"\"invisible\""}else{"\"inherited\""}}});}
-    checked(cmd("ApplyUsdTransientOps",#{doc_id:doc,label:"Workshop hull cutaway",ops:ops}));
+fn visibility(target, value) {
+    #{target:target, writes:[#{property:"visibility", value:value}]}
+}
+fn cutaway(parts, on) {
+    let batches = [];
+    for part in parts {
+        batches.push(visibility(part, if on { #{Bool:#{value:false}} } else { "Clear" }));
+    }
+    checked(cmd("SetSceneView", #{batches:batches}));
 }
 fn next_intro(state) {
     state.intro=(state.intro%4)+1;
     if state.intro==1 {
         hint(HUD,"1 / 4 · Identify the mast, hazard cameras, solar deck and base. Open Systems cutaway: battery + solar → EPS → OBC → equipment.");
-        show_feed("/MastPan/MastTilt/StereoLeft","MAST · rendered live view");
+        show_feed(state.rover,"/MastPan/MastTilt/StereoLeft","MAST · rendered live view");
     } else if state.intro==2 {
         state.observe=true;state.transmit=false;state.payload=true;
         write(state.e,[["science_request",1.0],["payload_request",1.0],["transmit_request",0.0]]);
         hint(HUD,"2 / 4 · Observe with radio quiet. Pan, tilt and invert the mast. Watch accepted and stored MB rise; switching on science costs watts.");
     } else if state.intro==3 {
-        state.screen=true;screen(state.doc,true);
+        screen(state.screen_root, state.screen_body, true);state.screen=true;
         state.transmit=true;write(state.e,[["transmit_request",1.0]]);
         hint(HUD,"3 / 4 · Drive north behind the teaching screen (z > -367 m). BASE OCCLUDED comes from the real sight-line solver. Data stays onboard. Drive back around its edge.");
     } else {
@@ -84,17 +105,17 @@ fn on_event(me,evt,ctx) {
     if a=="school.tilt_down" {this.tilt=max(-PI(),this.tilt-PI()/6.0);}
     if a=="school.invert" {this.tilt=PI();}
     if a=="school.home" {this.pan=0.0;this.tilt=0.0;}
-    if a=="school.stereo" {show_stereo();}
+    if a=="school.stereo" {show_stereo(me);}
     if a=="school.new_view" {if !is_unattended(){checked(cmd("CreateCameraFeed",#{}));}}
     if a=="school.hud_settings" {let show=get_twin_setting("ui.school_hud_settings");set_twin_setting("ui.school_hud_settings",show!=true);}
     if a.starts_with("school.hud_group_") {let group=a.sub_string(17);if this.hud_groups[group]==(){notify_kind("Unknown HUD group: "+group,"warn");return;}this.hud_groups[group]=!this.hud_groups[group];set_twin_setting("ui.school_hud_groups",this.hud_groups);telemetry(this);}
     if a=="school.hud_controls" {let show=get_twin_setting("ui.school_controls");set_twin_setting("ui.school_controls",show==false);}
-    if a=="school.feed_mast" {show_feed("/MastPan/MastTilt/StereoLeft","MAST · rendered live view");}
-    if a=="school.feed_front" {show_feed("/HazCamFrontL/View","FRONT HAZARD · rendered live view");}
-    if a=="school.feed_rear" {show_feed("/HazCamRearL/View","REAR HAZARD · rendered live view");}
+    if a=="school.feed_mast" {show_feed(me,"/MastPan/MastTilt/StereoLeft","MAST · rendered live view");}
+    if a=="school.feed_front" {show_feed(me,"/HazCamFrontL/View","FRONT HAZARD · rendered live view");}
+    if a=="school.feed_rear" {show_feed(me,"/HazCamRearL/View","REAR HAZARD · rendered live view");}
     if a=="school.feed_close" {if !is_unattended(){for view in cmd_data("InspectCameraFeeds",#{}).views {checked(cmd("RemoveCameraFeed",#{feed:view.feed}));}}}
-    if a=="school.engineering" {this.cutaway=!this.cutaway;cutaway(this.doc,this.cutaway);}
-    if a=="school.screen" {this.screen=!this.screen;screen(this.doc,this.screen);}
+    if a=="school.engineering" {cutaway(this.hull, !this.cutaway);this.cutaway=!this.cutaway;}
+    if a=="school.screen" {screen(this.screen_root, this.screen_body, !this.screen);this.screen=!this.screen;}
     if a=="school.radiation" {this.exposure=!this.exposure;write(e,[["environment_dose_uGy_h",if this.exposure{100.0}else{10.0}]]);}
     if a=="school.intro" {let s=next_intro(this);for k in s.keys(){this[k]=s[k];}}
     if a=="school.trial_start" {
@@ -133,6 +154,9 @@ fn sample(me,state) {
     state
 }
 fn on_stop(me,ctx) {
+    if this.screen == true && find_path_in_stage(me, SCREEN + "/Body") == this.screen_body {
+        screen(this.screen_root, this.screen_body, false);
+    }
     clear_hint(HUD);clear_objectives(HUD);clear_guided_hud_actions(HUD);
     clear_hint("school-telemetry");clear_objectives("school-telemetry");
 }
@@ -179,12 +203,12 @@ fn load_hud_groups() {
     if saved!=(){for key in groups.keys(){if saved[key]!=(){groups[key]=saved[key];}}}
     groups
 }
-fn show_stereo() {
+fn show_stereo(me) {
     if is_unattended(){return;}
     let report=cmd_data("InspectCameraFeeds",#{});
     let views=report.views;
-    let left=find_path(ROOT+"/MastPan/MastTilt/StereoLeft");
-    let right=find_path(ROOT+"/MastPan/MastTilt/StereoRight");
+    let left=find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoLeft");
+    let right=find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoRight");
     let right_view=();let primary=false;
     for view in views {if view.source==right && view.feed!=1{right_view=view.feed;}if view.feed==1{primary=true;}}
     let needed=if primary{0}else{1};if right_view==(){needed+=1;}
@@ -194,7 +218,13 @@ fn show_stereo() {
     checked(cmd("SetCameraFeed",#{feed:right_view,source:right,label:"STEREO RIGHT · 23 cm baseline"}));
 }
 
-fn screen(doc,on){checked(cmd("ApplyUsdTransientOps",#{doc_id:doc,label:"Optional teaching screen",ops:[#{SetActive:#{edit_target:"@view@",path:"/Traverse/TeachingScreen",active:on}}]}));}
+fn screen(root, body, on) {
+    checked(cmd("SetSceneParticipation", #{
+        colliders:[#{target:body, enabled:on}],
+        occluders:[#{target:body, enabled:on}],
+        views:[visibility(root, if on { #{Bool:#{value:true}} } else { "Clear" })]
+    }));
+}
 
 fn photo_progress(state) {
     let rows=[];
@@ -207,10 +237,10 @@ fn take_survey_photo(me,state) {
     if state.photo_pending!=() {notify_kind("The current image is still saving.","info");return state;}
     let source=();let effects=();
     for view in cmd_data("InspectCameraFeeds",#{}).views {if view.feed==1 {source=if view.source==(){()}else{view.source.to_int()};effects=view.effects;}}
-    let left=find_path(ROOT+"/MastPan/MastTilt/StereoLeft");let right=find_path(ROOT+"/MastPan/MastTilt/StereoRight");
+    let left=find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoLeft");let right=find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoRight");
     if source==() || (source!=left && source!=right) {notify_kind("Choose a mast stereo camera in the first camera window.","warn");return state;}
     if effects.mode!="Color" {notify_kind("Use Color mode for survey photographs; Depth remains available for navigation.","warn");return state;}
-    let position=world_pos(source);let target=world_pos(find_path("/Traverse/SurveyTarget"));
+    let position=world_pos(source);let target=world_pos(find_path_in_stage(me, "/Traverse/SurveyTarget"));
     let delta=vsub(target,position);let range=vlen(delta);
     if range<6.0 {notify_kind("Photograph from at least 6 m away.","warn");return state;}
     let sight=query("Raycast",#{origin:position,dir:vscale(delta,1.0/range),max:range,exclude_sensors:true,solid:false});

@@ -319,7 +319,7 @@ def Xform "RoverPayload" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolEPS.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolEPS.mo@
         custom double inputs:payload_request = 1.0
         custom double outputs:payload_permit = 0.0
         custom double outputs:bus_voltage_v = 0.0
@@ -347,7 +347,7 @@ def Xform "RoverPayload" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolComputer.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolComputer.mo@
         custom double inputs:gnc_active = 1.0
         custom double inputs:science_request = 1.0
         custom double inputs:hazard_request = 1.0
@@ -375,7 +375,7 @@ def Xform "RoverPayload" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolMastDrive.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolMastDrive.mo@
         custom double inputs:pan_command_rad = 0.0
         custom double inputs:tilt_command_rad = 0.0
         custom double inputs:enable = 1.0
@@ -391,7 +391,7 @@ def Xform "RoverPayload" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolRadiationMeter.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolRadiationMeter.mo@
         custom double inputs:environment_dose_uGy_h = 10.0
         custom double inputs:active = 1.0
         custom double outputs:valid = 0.0
@@ -431,7 +431,7 @@ def Xform "RoverPayload" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolRecorder.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolRecorder.mo@
         custom double inputs:science_bps = 0.0
         custom double inputs:hazards_bps = 0.0
         custom double inputs:radiation_bps = 0.0
@@ -494,7 +494,7 @@ def Xform "RoverPayload" (
     )
     {
         uniform token info:implementationSource = "sourceAsset"
-        uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/models/SchoolEquipmentThermal.mo@
+        uniform asset info:sourceAsset = @twin:/sim/models/SchoolEquipmentThermal.mo@
         custom double inputs:computer_heat_w = 0.0
         custom double inputs:camera_heat_w = 0.0
         custom double inputs:hazards_heat_w = 0.0
