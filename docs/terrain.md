@@ -1,5 +1,10 @@
 # Terrain — baked lunar territories for this twin
 
+**Users:** the terrain is not part of the twin download. The first time you
+open the twin, LunCoSim asks to download it: choose **Download and prepare**
+and keep the app open until it finishes. Use **Settings → Data & libraries**
+for progress, retries and rebuilds. The rest of this page is for maintainers.
+
 Every site the runtime DEM reader can load is materialised under this Twin's
 generated `.cache/terrain/` folder. A scene references one by the logical USD
 path `demSource = @terrain/<site>@`; the runtime resolves that identity through
