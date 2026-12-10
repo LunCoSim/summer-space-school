@@ -23,8 +23,8 @@ def Xform "Lunokhod2" (
     float3 physics:centerOfMass = (0.0, -0.44999998807907104, 0.0)
     float physxRigidBody:linearDamping = 0.0
     float physxRigidBody:angularDamping = 0.05000000074505806
-    float outputs:drive_left = 0.0
-    float outputs:drive_right = 0.0
+    double outputs:drive_left = 0.0
+    double outputs:drive_right = 0.0
     variantSet "variation" = {
         "easy" {
             over "Motor_L0"
@@ -386,8 +386,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (-0.8, -0.635, -0.86)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 0
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_L0.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_L0.outputs:torque>
     }
     def Cylinder "Wheel_R0" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -401,8 +401,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (0.8, -0.635, -0.86)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 1
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_R0.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_R0.outputs:torque>
     }
     def Cylinder "Wheel_L1" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -416,8 +416,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (-0.8, -0.635, -0.29)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 2
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_L1.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_L1.outputs:torque>
     }
     def Cylinder "Wheel_R1" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -431,8 +431,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (0.8, -0.635, -0.29)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 3
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_R1.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_R1.outputs:torque>
     }
     def Cylinder "Wheel_L2" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -446,8 +446,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (-0.8, -0.635, 0.29)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 4
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_L2.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_L2.outputs:torque>
     }
     def Cylinder "Wheel_R2" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -461,8 +461,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (0.8, -0.635, 0.29)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 5
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_R2.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_R2.outputs:torque>
     }
     def Cylinder "Wheel_L3" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -476,8 +476,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (-0.8, -0.635, 0.86)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 6
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_L3.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_L3.outputs:torque>
     }
     def Cylinder "Wheel_R3" (
         prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
@@ -491,8 +491,8 @@ def Xform "Lunokhod2" (
         double3 xformOp:translate = (0.8, -0.635, 0.86)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         int physxVehicleWheelAttachment:index = 7
-        float inputs:drive
-        float inputs:drive.connect = </Lunokhod2/Shaft_R3.outputs:torque>
+        double inputs:drive
+        double inputs:drive.connect = </Lunokhod2/Shaft_R3.outputs:torque>
     }
     def Xform "Motor_L0" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -503,12 +503,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_L0.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_L0.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
     }
     def Xform "Motor_R0" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -519,12 +519,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_R0.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_R0.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
     }
     def Xform "Motor_L1" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -535,12 +535,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_L1.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_L1.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
     }
     def Xform "Motor_R1" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -551,12 +551,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_R1.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_R1.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
     }
     def Xform "Motor_L2" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -567,12 +567,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_L2.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_L2.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
     }
     def Xform "Motor_R2" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -583,12 +583,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_R2.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_R2.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
     }
     def Xform "Motor_L3" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -599,12 +599,12 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_L3.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_L3.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
     }
     def Xform "Motor_R3" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -615,140 +615,140 @@ def Xform "Lunokhod2" (
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         float inputs:stall_torque = 1.440000057220459
         float inputs:no_load_speed = 1389.1500244140625
-        float inputs:demand
-        float inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Gearbox_R3.outputs:speed_a>
         custom token connectors:p
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Gearbox_R3.outputs:speed_a>
+        double inputs:demand
+        double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
     }
     def Xform "TorqueSource_L0" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_L0.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_L0.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_L0.outputs:shaft_torque>
     }
     def Xform "TorqueSource_R0" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_R0.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_R0.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_R0.outputs:shaft_torque>
     }
     def Xform "TorqueSource_L1" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_L1.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_L1.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_L1.outputs:shaft_torque>
     }
     def Xform "TorqueSource_R1" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_R1.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_R1.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_R1.outputs:shaft_torque>
     }
     def Xform "TorqueSource_L2" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_L2.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_L2.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_L2.outputs:shaft_torque>
     }
     def Xform "TorqueSource_R2" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_R2.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_R2.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_R2.outputs:shaft_torque>
     }
     def Xform "TorqueSource_L3" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_L3.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_L3.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_L3.outputs:shaft_torque>
     }
     def Xform "TorqueSource_R3" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
     )
     {
-        float inputs:tau_ref
-        float inputs:tau_ref.connect = </Lunokhod2/Motor_R3.outputs:shaft_torque>
         custom token connectors:flange
         token connectors:flange.connect = </Lunokhod2/Gearbox_R3.connectors:flange_a>
+        double inputs:tau_ref
+        double inputs:tau_ref.connect = </Lunokhod2/Motor_R3.outputs:shaft_torque>
     }
     def Xform "Shaft_L0" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L0>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L0>
     }
     def Xform "Shaft_R0" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R0>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R0>
     }
     def Xform "Shaft_L1" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L1>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L1>
     }
     def Xform "Shaft_R1" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R1>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R1>
     }
     def Xform "Shaft_L2" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L2>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L2>
     }
     def Xform "Shaft_R2" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R2>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R2>
     }
     def Xform "Shaft_L3" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L3>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_L3>
     }
     def Xform "Shaft_R3" (
         prepend references = @lunco://components/mobility/avian_shaft.usda@</AvianShaft>
     )
     {
-        float inputs:speed
-        float inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R3>
+        double inputs:speed
+        double inputs:speed.connect = </Lunokhod2/Electrical.inputs:shaft_speed_R3>
     }
     def Xform "Battery" (
         prepend references = @lunco://components/power/battery.usda@</Battery>
@@ -774,40 +774,6 @@ def Xform "Lunokhod2" (
         double inputs:target_mount_z.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_direction_z>
         uniform token collection:components:expansionRule = "explicitOnly"
         rel collection:components:includes = [</Lunokhod2/Battery>, </Lunokhod2/SolarPanel>, </Lunokhod2/Motor_L0>, </Lunokhod2/Motor_R0>, </Lunokhod2/Motor_L1>, </Lunokhod2/Motor_R1>, </Lunokhod2/Motor_L2>, </Lunokhod2/Motor_R2>, </Lunokhod2/Motor_L3>, </Lunokhod2/Motor_R3>, </Lunokhod2/TorqueSource_L0>, </Lunokhod2/TorqueSource_R0>, </Lunokhod2/TorqueSource_L1>, </Lunokhod2/TorqueSource_R1>, </Lunokhod2/TorqueSource_L2>, </Lunokhod2/TorqueSource_R2>, </Lunokhod2/TorqueSource_L3>, </Lunokhod2/TorqueSource_R3>, </Lunokhod2/Gearbox_L0>, </Lunokhod2/Gearbox_R0>, </Lunokhod2/Gearbox_L1>, </Lunokhod2/Gearbox_R1>, </Lunokhod2/Gearbox_L2>, </Lunokhod2/Gearbox_R2>, </Lunokhod2/Gearbox_L3>, </Lunokhod2/Gearbox_R3>, </Lunokhod2/Shaft_L0>, </Lunokhod2/Shaft_R0>, </Lunokhod2/Shaft_L1>, </Lunokhod2/Shaft_R1>, </Lunokhod2/Shaft_L2>, </Lunokhod2/Shaft_R2>, </Lunokhod2/Shaft_L3>, </Lunokhod2/Shaft_R3>, </Lunokhod2/EPS>, </Lunokhod2/FlightComputer>, </Lunokhod2/MastDrive>, </Lunokhod2/Dosimeter>, </Lunokhod2/Recorder>, </Lunokhod2/ScienceCamera>, </Lunokhod2/HazardCameras>, </Lunokhod2/EquipmentThermal>, </Lunokhod2/Radio>, </Lunokhod2/Transmitter>]
-        float inputs:drive_left
-        float inputs:drive_left.connect = </Lunokhod2.outputs:drive_left>
-        float inputs:drive_right
-        float inputs:drive_right.connect = </Lunokhod2.outputs:drive_right>
-        float inputs:shaft_speed_L0
-        float inputs:shaft_speed_L0.connect = </Lunokhod2/Wheel_L0.outputs:shaft_speed>
-        float inputs:shaft_speed_R0
-        float inputs:shaft_speed_R0.connect = </Lunokhod2/Wheel_R0.outputs:shaft_speed>
-        float inputs:shaft_speed_L1
-        float inputs:shaft_speed_L1.connect = </Lunokhod2/Wheel_L1.outputs:shaft_speed>
-        float inputs:shaft_speed_R1
-        float inputs:shaft_speed_R1.connect = </Lunokhod2/Wheel_R1.outputs:shaft_speed>
-        float inputs:shaft_speed_L2
-        float inputs:shaft_speed_L2.connect = </Lunokhod2/Wheel_L2.outputs:shaft_speed>
-        float inputs:shaft_speed_R2
-        float inputs:shaft_speed_R2.connect = </Lunokhod2/Wheel_R2.outputs:shaft_speed>
-        float inputs:shaft_speed_L3
-        float inputs:shaft_speed_L3.connect = </Lunokhod2/Wheel_L3.outputs:shaft_speed>
-        float inputs:shaft_speed_R3
-        float inputs:shaft_speed_R3.connect = </Lunokhod2/Wheel_R3.outputs:shaft_speed>
-        float outputs:soc
-        float outputs:soc.connect = </Lunokhod2/Battery.outputs:soc_out>
-        float outputs:battery_capacity_ah
-        float outputs:battery_capacity_ah.connect = </Lunokhod2/Battery.outputs:capacity_ah>
-        float outputs:battery_net_power
-        float outputs:battery_net_power.connect = </Lunokhod2/Battery.outputs:net_power_w>
-        float outputs:battery_charge_power
-        float outputs:battery_charge_power.connect = </Lunokhod2/Battery.outputs:charge_power_w>
-        float outputs:battery_discharge_power
-        float outputs:battery_discharge_power.connect = </Lunokhod2/Battery.outputs:discharge_power_w>
-        custom float outputs:battery_voltage
-        float outputs:battery_voltage.connect = </Lunokhod2/Battery.outputs:terminal_voltage_v>
-        custom float outputs:battery_current
-        float outputs:battery_current.connect = </Lunokhod2/Battery.outputs:terminal_current_a>
         custom double inputs:irradiance
         double inputs:irradiance.connect = </Lunokhod2/SolarPanel/Environment.outputs:sun_irradiance_w_m2>
         custom double inputs:sun_visibility
@@ -877,6 +843,40 @@ def Xform "Lunokhod2" (
         double outputs:recorder_power_w.connect = </Lunokhod2/Recorder.outputs:power_draw_w>
         custom double outputs:mast_power_w = 0.0
         double outputs:mast_power_w.connect = </Lunokhod2/MastDrive.outputs:power_draw_w>
+        custom double inputs:shaft_speed_L0
+        double inputs:shaft_speed_L0.connect = </Lunokhod2/Wheel_L0.outputs:shaft_speed>
+        custom double inputs:shaft_speed_L1
+        double inputs:shaft_speed_L1.connect = </Lunokhod2/Wheel_L1.outputs:shaft_speed>
+        custom double inputs:shaft_speed_L2
+        double inputs:shaft_speed_L2.connect = </Lunokhod2/Wheel_L2.outputs:shaft_speed>
+        custom double inputs:shaft_speed_L3
+        double inputs:shaft_speed_L3.connect = </Lunokhod2/Wheel_L3.outputs:shaft_speed>
+        custom double inputs:shaft_speed_R0
+        double inputs:shaft_speed_R0.connect = </Lunokhod2/Wheel_R0.outputs:shaft_speed>
+        custom double inputs:shaft_speed_R1
+        double inputs:shaft_speed_R1.connect = </Lunokhod2/Wheel_R1.outputs:shaft_speed>
+        custom double inputs:shaft_speed_R2
+        double inputs:shaft_speed_R2.connect = </Lunokhod2/Wheel_R2.outputs:shaft_speed>
+        custom double inputs:shaft_speed_R3
+        double inputs:shaft_speed_R3.connect = </Lunokhod2/Wheel_R3.outputs:shaft_speed>
+        custom double outputs:battery_capacity_ah
+        double outputs:battery_capacity_ah.connect = </Lunokhod2/Battery.outputs:capacity_ah>
+        custom double outputs:battery_charge_power
+        double outputs:battery_charge_power.connect = </Lunokhod2/Battery.outputs:charge_power_w>
+        custom double outputs:battery_current
+        double outputs:battery_current.connect = </Lunokhod2/Battery.outputs:terminal_current_a>
+        custom double outputs:battery_discharge_power
+        double outputs:battery_discharge_power.connect = </Lunokhod2/Battery.outputs:discharge_power_w>
+        custom double outputs:battery_net_power
+        double outputs:battery_net_power.connect = </Lunokhod2/Battery.outputs:net_power_w>
+        custom double outputs:battery_voltage
+        double outputs:battery_voltage.connect = </Lunokhod2/Battery.outputs:terminal_voltage_v>
+        custom double outputs:soc
+        double outputs:soc.connect = </Lunokhod2/Battery.outputs:soc_out>
+        custom double inputs:drive_left
+        double inputs:drive_left.connect = </Lunokhod2.outputs:drive_left>
+        custom double inputs:drive_right
+        double inputs:drive_right.connect = </Lunokhod2.outputs:drive_right>
         def Scope "BatteryNetPower" (
             prepend apiSchemas = ["LunCoTelemetryAPI"]
         )
@@ -1037,10 +1037,10 @@ def Xform "Lunokhod2" (
         token connectors:p.connect = </Lunokhod2/Battery.connectors:p>
         custom token connectors:essential = ""
         custom token connectors:payload = ""
-        custom float inputs:battery_soc
-        float inputs:battery_soc.connect = </Lunokhod2/Battery.outputs:soc_out>
         custom double inputs:payload_request
         double inputs:payload_request.connect = </Lunokhod2/Electrical.inputs:payload_request>
+        custom double inputs:battery_soc
+        double inputs:battery_soc.connect = </Lunokhod2/Battery.outputs:soc_out>
     }
     over "FlightComputer"
     {

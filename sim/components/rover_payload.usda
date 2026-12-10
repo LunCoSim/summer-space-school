@@ -326,10 +326,10 @@ def Xform "RoverPayload" (
         custom double outputs:payload_voltage_v = 0.0
         custom double outputs:heat_w = 0.0
         custom double outputs:current_a = 0.0
-        custom float inputs:battery_soc = 1.0
         custom token connectors:p = ""
         custom token connectors:essential = ""
         custom token connectors:payload = ""
+        custom double inputs:battery_soc = 1.0
         def Cube "Enclosure" (
             prepend apiSchemas = ["MaterialBindingAPI"]
         )

@@ -1,0 +1,42 @@
+#usda 1.0
+(
+    defaultPrim = "Traverse"
+    upAxis = "Y"
+    metersPerUnit = 1.0
+)
+
+def Xform "Traverse" (
+    doc = "Lunokhod-2 school rover handling on the soil-backed Apollo 15 site: straight run, steady skid turn and braking stop through the generic LunCoSim vehicle-handling acceptance."
+    prepend references = @../traverse_apollo15.usda@</Traverse>
+)
+{
+    def Xform "Judge"
+    {
+        def Scope "HandlingTest" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @lunco://scenarios/tests/vehicle_handling.rhai@
+            custom rel inputs:subject = </Traverse/Rover>
+            custom double inputs:settleTime = 2.0
+            custom double inputs:straightThrottle = 0.8
+            custom double inputs:straightTime = 8.0
+            custom double inputs:turnThrottle = 0.6
+            custom double inputs:turnSteer = 0.6
+            custom double inputs:turnTime = 10.0
+            custom double inputs:brakeTime = 6.0
+            custom double inputs:minSpeed = 1.0
+            custom double inputs:maxStraightHeadingDeg = 5.0
+            custom double inputs:maxStraightSideslipDeg = 3.0
+            custom double inputs:minTurnYawRate = 0.2
+            custom double inputs:minYawRatio = 0.0
+            custom double inputs:maxTurnSideslipDeg = 15.0
+            custom double inputs:maxPivotOffset = 0.86
+            custom double inputs:maxStopTime = 2.5
+            custom double inputs:maxBrakeHeadingDeg = 5.0
+            custom double inputs:axleOffset = 0.0
+            custom double inputs:wheelbase = 0.0
+        }
+    }
+}

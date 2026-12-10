@@ -506,6 +506,7 @@ def Xform "Traverse" (
     }
     def Xform "Terrain" (
         prepend apiSchemas = ["LunCoTerrainAPI", "MaterialBindingAPI"]
+        prepend references = @lunco://components/terrain/soils/lunar_regolith.usda@</Soil>
     )
     {
         string lunco:assetMode = "layered"

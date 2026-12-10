@@ -17,6 +17,7 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 "${script_dir}/test_lunar_shift_acceptance.sh"
 "${script_dir}/test_apollo15_resource_recovery.sh"
 "${script_dir}/test_lunokhod2_physics.sh"
+"${script_dir}/test_lunokhod2_handling.sh"
 "${script_dir}/test_lunokhod2_antenna_mount.sh"
 
 echo "PASS: all Summer Space School scenarios"

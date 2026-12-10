@@ -25,6 +25,7 @@ def Xform "LunarShiftAcceptance" (
     }
     def Plane "Ground" (
         prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"]
+        prepend references = @lunco://components/terrain/soils/lunar_regolith.usda@</Soil>
     )
     {
         double width = 1.0
@@ -95,20 +96,20 @@ def Xform "LunarShiftAcceptance" (
         uniform token lunco:telemetry:unit = "1"
         rel collection:components:includes
         prepend rel collection:components:includes = [</LunarShiftAcceptance/Rover/ScienceCamera>, </LunarShiftAcceptance/Rover/TransmitterPower>]
-        float outputs:motor_fl_power
-        float outputs:motor_fl_power.connect = </LunarShiftAcceptance/Rover/Motor_FL.outputs:electrical_power>
-        float outputs:motor_fr_power
-        float outputs:motor_fr_power.connect = </LunarShiftAcceptance/Rover/Motor_FR.outputs:electrical_power>
-        float outputs:motor_rl_power
-        float outputs:motor_rl_power.connect = </LunarShiftAcceptance/Rover/Motor_RL.outputs:electrical_power>
-        float outputs:motor_rr_power
-        float outputs:motor_rr_power.connect = </LunarShiftAcceptance/Rover/Motor_RR.outputs:electrical_power>
         float outputs:science_power
         float outputs:science_power.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:power_draw_w>
         float outputs:science_data_bps
         float outputs:science_data_bps.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:data_rate_out_bps>
         float outputs:transmitter_power
         float outputs:transmitter_power.connect = </LunarShiftAcceptance/Rover/TransmitterPower.outputs:power_draw_w>
+        custom double outputs:motor_fl_power
+        double outputs:motor_fl_power.connect = </LunarShiftAcceptance/Rover/Motor_FL.outputs:electrical_power>
+        custom double outputs:motor_fr_power
+        double outputs:motor_fr_power.connect = </LunarShiftAcceptance/Rover/Motor_FR.outputs:electrical_power>
+        custom double outputs:motor_rl_power
+        double outputs:motor_rl_power.connect = </LunarShiftAcceptance/Rover/Motor_RL.outputs:electrical_power>
+        custom double outputs:motor_rr_power
+        double outputs:motor_rr_power.connect = </LunarShiftAcceptance/Rover/Motor_RR.outputs:electrical_power>
         over "Battery"
         {
             float inputs:capacity = 10.0
