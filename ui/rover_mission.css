@@ -1,5 +1,4 @@
 @import "lunco://ui/runtime_fonts.css";
-@import "lunco://ui/runtime_theme.css";
 /* Sizes and colours come from theme tokens, so the panel follows the app theme. */
 #school-root { --ui-main-display:flex; --ui-settings-display:none; display:flex; flex-direction:column; width:100%; height:100%; padding:var(--space-panel); row-gap:var(--space-item); background-color:var(--panel-background); border-width:1px; border-color:var(--panel-border); border-radius:var(--radius-window); color:var(--text-color); font-family:"LunCo UI"; overflow:hidden; }
 #school-root #school-title, #school-root #school-settings-title { font-size:var(--font-section); font-weight:700; color:var(--accent-color); }
