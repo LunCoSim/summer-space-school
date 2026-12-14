@@ -384,6 +384,10 @@ def Xform "RoverPayload" (
         custom double outputs:powered = 0.0
         custom double outputs:heat_w = 0.0
         custom double outputs:power_draw_w = 0.0
+        custom double inputs:pan_jog = 0.0
+        custom double inputs:tilt_jog = 0.0
+        custom double outputs:pan_target_rad = 0.0
+        custom double outputs:tilt_target_rad = 0.0
     }
     def Xform "Dosimeter" (
         prepend apiSchemas = ["LunCoProgramAPI"]

@@ -25,6 +25,8 @@ def Xform "Lunokhod2" (
     float physxRigidBody:angularDamping = 0.05000000074505806
     double outputs:drive_left = 0.0
     double outputs:drive_right = 0.0
+    custom double inputs:mast_pan_jog = 0.0
+    custom double inputs:mast_tilt_jog = 0.0
     variantSet "variation" = {
         "easy" {
             over "Motor_L0"
@@ -99,6 +101,26 @@ def Xform "Lunokhod2" (
         prepend references = @lunco://vessels/control_profiles.usda@</RoverControls>
     )
     {
+        def "auxiliary_1"
+        {
+            custom string lunco:port = "mast_tilt_jog"
+            custom double lunco:factor = 1.0
+        }
+        def "auxiliary_2"
+        {
+            custom string lunco:port = "mast_tilt_jog"
+            custom double lunco:factor = -1.0
+        }
+        def "auxiliary_3"
+        {
+            custom string lunco:port = "mast_pan_jog"
+            custom double lunco:factor = 1.0
+        }
+        def "auxiliary_4"
+        {
+            custom string lunco:port = "mast_pan_jog"
+            custom double lunco:factor = -1.0
+        }
     }
     def Cube "Chassis" (
         prepend references = @lunco://components/mobility/chassis/box_chassis.usda@</Chassis>
@@ -877,6 +899,14 @@ def Xform "Lunokhod2" (
         double inputs:drive_left.connect = </Lunokhod2.outputs:drive_left>
         custom double inputs:drive_right
         double inputs:drive_right.connect = </Lunokhod2.outputs:drive_right>
+        custom double outputs:camera_pan_target_rad
+        double outputs:camera_pan_target_rad.connect = </Lunokhod2/MastDrive.outputs:pan_target_rad>
+        custom double outputs:camera_tilt_target_rad
+        double outputs:camera_tilt_target_rad.connect = </Lunokhod2/MastDrive.outputs:tilt_target_rad>
+        custom double inputs:mast_pan_jog
+        double inputs:mast_pan_jog.connect = </Lunokhod2.inputs:mast_pan_jog>
+        custom double inputs:mast_tilt_jog
+        double inputs:mast_tilt_jog.connect = </Lunokhod2.inputs:mast_tilt_jog>
         def Scope "BatteryNetPower" (
             prepend apiSchemas = ["LunCoTelemetryAPI"]
         )
@@ -1066,6 +1096,10 @@ def Xform "Lunokhod2" (
         double inputs:pan_command_rad.connect = </Lunokhod2/Electrical.inputs:pan_command_rad>
         custom double inputs:tilt_command_rad
         double inputs:tilt_command_rad.connect = </Lunokhod2/Electrical.inputs:tilt_command_rad>
+        custom double inputs:pan_jog
+        double inputs:pan_jog.connect = </Lunokhod2/Electrical.inputs:mast_pan_jog>
+        custom double inputs:tilt_jog
+        double inputs:tilt_jog.connect = </Lunokhod2/Electrical.inputs:mast_tilt_jog>
     }
     over "Dosimeter"
     {

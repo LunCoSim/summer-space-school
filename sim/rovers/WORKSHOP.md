@@ -9,7 +9,9 @@ The workshop uses a **100 MB teaching recorder** and an optional, labeled commun
 1. Assign a driver, camera operator and mission controller. The labelled survey
    boulder is about 20 m ahead of the starting rover. Switch **Science cameras
    on/off** on, select a mast stereo eye in the first camera window, and keep
-   its image mode **Color**. Pan/tilt until the boulder is near the image centre.
+   its image mode **Color**. Pan/tilt until the boulder is near the image centre:
+   use the panel buttons for 30° steps, or hold I/K (tilt) and J/L (pan) to aim
+   continuously. The keys follow the keyboard settings for auxiliary controls 1–4.
 2. Press **Take survey photo** for a wide context image from 18–30 m. A valid
    image must keep the target within 12° of the optical axis and have a clear
    native sight line. The image counts only after its PNG saves successfully.
