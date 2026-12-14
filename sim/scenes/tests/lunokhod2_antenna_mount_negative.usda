@@ -38,7 +38,7 @@ def Xform "Lunokhod2AntennaMountNegative"
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/lunokhod2_antenna_mount_negative.rhai@
+            uniform asset info:sourceAsset = @twin:/sim/scenarios/tests/lunokhod2_antenna_mount_negative.rhai@
         }
     }
 }

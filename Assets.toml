@@ -31,72 +31,31 @@
 # Source: LROC NAC DTM — https://data.lroc.im-ldi.com/lroc/view_rdr/NAC_DTM_APOLLO15
 
 [apollo15_dtm]
-name = "Apollo 15 NAC DTM (2 m/px float32 elevation mosaic)"
+name = "Apollo 15 ground terrain (2 m/pixel LROC DEM)"
 recommended = true
 url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15.TIF"
 shared = false                             # Summer Space School owns this terrain locally
 sha256 = "adfc695c4cc5ccfc40db3fbed585f66259e60ab545c4d1451b20ebabb9725104"
 
-# ── Process: crop a square float32 heightmap the runtime DEM reader can load. ──
-# The raw mosaic is 2555×14311 (non-square) at 2 m/px, PDS3 equirectangular,
-# planetocentric. The `dem` pipeline maps the author's ROI (center + window)
-# onto source pixels via a 2-point affine from the DTM's geographic extent
-# (see the `src_*` fields below), crops the surveyed Apollo 15 crater frame
-# (26.0371°N / 3.6584°E), and writes the
-# square float32 `materials/textures/heightmap.tif` (georef in its tags) the
-# terrain reader resolves under `demSource = @terrain/apollo15_dem@`. Pure-Rust,
-# no GDAL — no projection library, just the equirectangular extent affine.
-#
-# RESOLUTION CONTRACT — never feed the `*_50CM` orthophotos to `kind = "dem"`:
-# they are 0.5 m/px brightness images, not elevation. M111571816 is used by the
-# separate `[apollo15_ortho]` albedo bake below. The finest elevation published
-# for this site is still 2 m/px; this DTM remains the base, and the scene's
-# `overzoom` layer remains its existing close-range elevation source.
+# Native preparation uses the source's spherical GeoTIFF projection and pixel
+# registration. It crops the surveyed Apollo 15 crater frame and writes a
+# square float64 node heightmap with georeferencing. Orthophotos remain material
+# inputs; the source DTM and the existing runtime overzoom layer own elevation.
 [apollo15_dtm.process]
 kind = "dem"
 output_root = "cache"                      # shared=false writes into this Twin's cache
 output = "terrain/apollo15_dem"            # → terrain/apollo15_dem/materials/textures/heightmap.tif
 site_id = "apollo15"
-# §3.2 THE SCENE, IN REAL DATA. A real 46.2 m impact crater on the southern
-# Hadley mare — the "crater with fairly steep walls, but one you can still drive
-# into and out of" that §3.2 offers in place of the rille.
-# CANONICAL NUMBERS LIVE IN docs/SURVEY.md — re-measured 2026-07-17 straight off the
-# shipped heightmap. Quote that file, not this comment. Summary:
-#   depth        46.2 m   (§3.2 asks 40-50)     floor -1967.2 at (150,2),
-#                                               median rim -1921.0
-#   walls        gentlest way out 20.3° (SSW, bearing 199°), steepest sector
-#                31.1° (N); worst individual line 39.9° (336° NNW)  → "at the limit
-#                of trafficability": only SOME bearings go, so the remote-sensing slope map
-#                has a real answer and the route must be studied.
-#   whole scene  p50 5.0°, p90 16.0°, 88.5% <=15%  → drivable plain + one
-#                genuinely dangerous cavity, which is the whole exercise.
-#   nodata       0.00%
-# ALL SLOPES ARE AT A 4 m BASELINE. The baseline is part of the number — at 2 m
-# (adjacent pixels on a 2 m/px DTM) the same walls read 22.2°/44.9°. An earlier
-# pass here quoted "gentlest 23.6, steepest 36.8" with no baseline recorded,
-# which is why it disagreed with the rover files. See docs/SURVEY.md.
-# Reference vehicle is "nominally a Lunokhod" (§3.2): the real Lunokhod-1 drove up
-# to ~32° operationally (45° auto-brake cut), so 20-31° is inside a
-# Lunokhod-class envelope and the ROVER tiers (§5) are what set the difficulty.
-#
-# The event crop is centred on the surveyed Apollo 15 crater. The 1000 m
-# gameplay window keeps the floor and the full four-leg route inside the
-# measured source area; the generated node-based raster spans 1002 m.
-#
-# Surveyed and rejected (all of the 16 km mare scanned, only 3 real craters in
-# the 38-56 m band): 26.3221/3.5826 = 60.6 m deep (too deep, 29.8° in/out);
-# 26.3289/3.5623 = 55.4 m; Hadley Rille itself = 340 m deep, 24° MEDIAN
-# interior — a gorge, not a 40-50 m cavity.
+# Surveyed task site and route interpretation are documented in docs/SURVEY.md.
+# The 1 km crop includes the crater and the full four-leg route.
 center_lat = 26.0371                         # (planetocentric deg N)
 center_lon = 3.6584                          # (deg E), surveyed crater frame
-# 1000 x 1000 m event window; 501 source samples span 1002 m node-to-node.
+# The output nodes span the requested 1000 m window.
 window_m = 1000
-# Native 2 m-per-px source crop: 512 output samples preserve the route-scale DTM.
+# 512 output samples retain route-scale detail from the 2 m/pixel source.
 target_resolution = [512, 512]
-# DTM projection constants (from the PDS3 .LBL). The 2-point extent affine uses
-# the ACTUAL lat/lon extent (MIN/MAX_LATITUDE, EASTERNMOST/WESTERNMOST_LONGITUDE),
-# NOT CENTER_LONGITUDE — some LROC labels carry a body-frame quirk there that's
-# inconsistent with the real extent. Apollo 15 mosaic: 25.592–26.536°N, 3.503–3.690°E.
+# Extent-based source parameters are preserved for non-georeferenced inputs.
+# This GeoTIFF's embedded projection and registration are authoritative.
 pixel_scale_m = 2.0
 src_min_lat = 25.5922248
 src_max_lat = 26.5361178
@@ -121,7 +80,7 @@ src_max_lon = 3.6901291
 # The LROC product page distinguishes the DTM scale (2 m/px) from the
 # orthophoto scale (0.5 m/px); this is appearance input only, never elevation.
 [apollo15_ortho]
-name = "Apollo 15 stable material albedo from NAC orthophoto 0.5 m/px"
+name = "Apollo 15 surface imagery (0.5 m/pixel LROC orthophoto)"
 recommended = true
 url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/BROWSE/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_M111571816_50CM.TIF"
 shared = false                             # Summer Space School owns this terrain locally
@@ -149,7 +108,7 @@ albedo_illumination_radius_m = 500.0
 # pool file, so the mosaic is downloaded exactly once). RGB = n*0.5+0.5 with
 # n = normalize(-dh/dx, 1, -dh/dz) — what terrain_layered.wesl decodes.
 [apollo15_normal]
-name = "Apollo 15 normal map (derived from the 2 m/px DTM crop)"
+name = "Apollo 15 surface normals (derived from ground terrain)"
 recommended = true
 url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15.TIF"
 shared = false                             # Summer Space School owns this terrain locally
@@ -196,7 +155,8 @@ src_max_lon = 3.6901291
 # Authored on the Terrain prim as the `mineral` (classification tint) layer,
 # weight 0 by default — raise it to overlay the slope classes on the ground.
 [apollo15_slope]
-name = "Apollo 15 colorized slope map (LROC _SLOPE derived product)"
+name = "Apollo 15 slope overlay (required by the terrain material)"
+recommended = true
 url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/APOLLO15/NAC_DTM_APOLLO15_SLOPE.TIF"
 shared = false                             # Summer Space School owns this terrain locally
 sha256 = "dd1341b97ba5dbf7b8df81afd3aba671f04a7ade259c61b6ed0b8747b52a09a4"

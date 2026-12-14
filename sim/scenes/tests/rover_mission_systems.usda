@@ -20,7 +20,7 @@ def Xform "RoverMissionTest" (
     {
         over "Test"
         {
-            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/tests/rover_mission_systems.rhai@
+            uniform asset info:sourceAsset = @twin:/sim/scenarios/tests/rover_mission_systems.rhai@
         }
     }
     def Camera "ReviewCamera" (

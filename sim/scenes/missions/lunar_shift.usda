@@ -23,12 +23,15 @@ def Xform "LunarShiftAcceptance" (
     )
     {
     }
-    def Cube "Ground" (
+    def Plane "Ground" (
         prepend apiSchemas = ["PhysicsCollisionAPI", "LunCoTerrainAPI"]
+        prepend references = @lunco://components/terrain/soils/lunar_regolith.usda@</Soil>
     )
     {
-        double size = 1.0
-        double3 xformOp:translate = (0.0, -0.5, 0.0)
+        double width = 1.0
+        double length = 1.0
+        token axis = "Y"
+        double3 xformOp:translate = (0.0, 0.0, 0.0)
         double3 xformOp:scale = (160.0, 1.0, 160.0)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         color3f[] primvars:displayColor = [(0.3400000035762787, 0.3199999928474426, 0.3100000023841858)]
@@ -49,11 +52,18 @@ def Xform "LunarShiftAcceptance" (
             over "AntennaTrackerController"
             {
                 custom double inputs:target_mount_x
-                double inputs:target_mount_x.connect = </LunarShiftAcceptance/Mast/Antenna/Environment.outputs:earth_mount_x>
+                double inputs:target_mount_x.connect = </LunarShiftAcceptance/Mast/Antenna/Environment/EarthSight.outputs:direction_x>
                 custom double inputs:target_mount_y
-                double inputs:target_mount_y.connect = </LunarShiftAcceptance/Mast/Antenna/Environment.outputs:earth_mount_y>
+                double inputs:target_mount_y.connect = </LunarShiftAcceptance/Mast/Antenna/Environment/EarthSight.outputs:direction_y>
                 custom double inputs:target_mount_z
-                double inputs:target_mount_z.connect = </LunarShiftAcceptance/Mast/Antenna/Environment.outputs:earth_mount_z>
+                double inputs:target_mount_z.connect = </LunarShiftAcceptance/Mast/Antenna/Environment/EarthSight.outputs:direction_z>
+            }
+            over "Environment"
+            {
+                def LunCoSightLine "EarthSight"
+                {
+                    rel lunco:sight:target = </LunarShiftAcceptance/SolarSystem/Earth>
+                }
             }
         }
     }
@@ -86,20 +96,20 @@ def Xform "LunarShiftAcceptance" (
         uniform token lunco:telemetry:unit = "1"
         rel collection:components:includes
         prepend rel collection:components:includes = [</LunarShiftAcceptance/Rover/ScienceCamera>, </LunarShiftAcceptance/Rover/TransmitterPower>]
-        float outputs:motor_fl_power
-        float outputs:motor_fl_power.connect = </LunarShiftAcceptance/Rover/Motor_FL.outputs:electrical_power>
-        float outputs:motor_fr_power
-        float outputs:motor_fr_power.connect = </LunarShiftAcceptance/Rover/Motor_FR.outputs:electrical_power>
-        float outputs:motor_rl_power
-        float outputs:motor_rl_power.connect = </LunarShiftAcceptance/Rover/Motor_RL.outputs:electrical_power>
-        float outputs:motor_rr_power
-        float outputs:motor_rr_power.connect = </LunarShiftAcceptance/Rover/Motor_RR.outputs:electrical_power>
         float outputs:science_power
         float outputs:science_power.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:power_draw_w>
         float outputs:science_data_bps
         float outputs:science_data_bps.connect = </LunarShiftAcceptance/Rover/ScienceCamera.outputs:data_rate_out_bps>
         float outputs:transmitter_power
         float outputs:transmitter_power.connect = </LunarShiftAcceptance/Rover/TransmitterPower.outputs:power_draw_w>
+        custom double outputs:motor_fl_power
+        double outputs:motor_fl_power.connect = </LunarShiftAcceptance/Rover/Motor_FL.outputs:electrical_power>
+        custom double outputs:motor_fr_power
+        double outputs:motor_fr_power.connect = </LunarShiftAcceptance/Rover/Motor_FR.outputs:electrical_power>
+        custom double outputs:motor_rl_power
+        double outputs:motor_rl_power.connect = </LunarShiftAcceptance/Rover/Motor_RL.outputs:electrical_power>
+        custom double outputs:motor_rr_power
+        double outputs:motor_rr_power.connect = </LunarShiftAcceptance/Rover/Motor_RR.outputs:electrical_power>
         over "Battery"
         {
             float inputs:capacity = 10.0
@@ -194,7 +204,7 @@ def Xform "LunarShiftAcceptance" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/missions/lunar_shift.rhai@
+            uniform asset info:sourceAsset = @twin:/sim/scenarios/missions/lunar_shift.rhai@
             custom float lunco:param:target_x = 0.0
             custom float lunco:param:target_z = 20.0
             custom float lunco:param:science_seconds = 3.0

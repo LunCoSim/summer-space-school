@@ -62,7 +62,7 @@ for metric in SS_APOLLO_SOC_INITIAL SS_APOLLO_SOLAR_POWER_W SS_APOLLO_MOTOR_TEMP
     expect sim/scenarios/missions/apollo15_resource_recovery.rhai "emit\(\"$metric\"" "Apollo telemetry $metric"
 done
 
-expect sim/rovers/lunokhod2.usda 'float outputs:soc.connect' \
+expect sim/rovers/lunokhod2.usda 'double outputs:soc.connect' \
     "Lunokhod battery SOC boundary"
 expect sim/rovers/lunokhod2.usda 'outputs:battery_capacity_ah.connect' \
     "Lunokhod battery capacity boundary"

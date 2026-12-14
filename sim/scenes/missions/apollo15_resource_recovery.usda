@@ -33,7 +33,7 @@ def Xform "Apollo15ResourceRecovery" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @twin://SummerSpaceSchool/sim/scenarios/missions/apollo15_resource_recovery.rhai@
+            uniform asset info:sourceAsset = @twin:/sim/scenarios/missions/apollo15_resource_recovery.rhai@
         }
     }
 }
