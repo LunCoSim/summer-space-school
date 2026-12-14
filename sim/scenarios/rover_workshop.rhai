@@ -15,15 +15,28 @@ fn simulation_dependencies(me,ctx) {
     targets.push(find_path_in_stage(me, SCREEN + "/Body"));
     #{modelica_entities:[find_path_in_stage(me, ROOT),find_path_in_stage(me, ROOT+"/Electrical")],
       entity_reads:[find_path_in_stage(me, ROOT),find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoLeft"),find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoRight"),find_path_in_stage(me, ROOT+"/HazCamFrontL/View"),find_path_in_stage(me, ROOT+"/HazCamRearL/View"),find_path_in_stage(me, "/Traverse/SurveyTarget")],
-      entity_writes:targets,query_reads:["Raycast","TerrainRaycast"],required_inputs:[]}
+      entity_writes:targets,query_reads:["Raycast","TerrainRaycast","QueryUsdPrim"],required_inputs:[]}
 }
 fn checked(result) { if !result.ok { throw "Workshop command rejected: "+result; } result }
 fn write(e, values) { checked(cmd("SetPorts",#{target:e,writes:values})); }
 fn show_feed(me,path,label) {
     if !is_unattended() { checked(cmd("SetCameraFeed",#{source:find_path_in_stage(me, ROOT+path),label:label})); }
 }
+// The mast's authored travel limits bound the button steps; the mast model
+// applies the same parameters to held keys.
+fn mast_limits() {
+    let names=["parameters:pan_limit_rad","parameters:tilt_limit_rad"];
+    let record=query("QueryUsdPrim",#{path:ROOT+"/MastDrive",attrs:names});
+    if record==() || record.attrs==() {throw "Workshop mast "+ROOT+"/MastDrive is missing";}
+    for name in names {
+        let value=record.attrs[name];
+        if type_of(value)!="f64" || value<=0.0 {throw "Workshop mast requires a positive authored "+name;}
+    }
+    #{pan:record.attrs[names[0]],tilt:record.attrs[names[1]]}
+}
 fn on_start(me,ctx) {
     this.e=find_path_in_stage(me, ROOT+"/Electrical"); this.rover=find_path_in_stage(me, ROOT);
+    this.mast_limit=mast_limits();
     this.hull = hull_parts(me);
     this.screen_root = find_path_in_stage(me, SCREEN);
     this.screen_body = find_path_in_stage(me, SCREEN + "/Body");
@@ -103,11 +116,12 @@ fn on_event(me,evt,ctx) {
     this.pan=get(e,"pan_command_rad");this.tilt=get(e,"tilt_command_rad");
     let pan_target=get(e,"camera_pan_target_rad");let tilt_target=get(e,"camera_tilt_target_rad");
     let pan_offset=pan_target-this.pan;let tilt_offset=tilt_target-this.tilt;
-    if a=="school.pan_left" {this.pan=min(PI(),pan_target+PI()/6.0)-pan_offset;}
-    if a=="school.pan_right" {this.pan=max(-PI(),pan_target-PI()/6.0)-pan_offset;}
-    if a=="school.tilt_up" {this.tilt=min(PI(),tilt_target+PI()/6.0)-tilt_offset;}
-    if a=="school.tilt_down" {this.tilt=max(-PI(),tilt_target-PI()/6.0)-tilt_offset;}
-    if a=="school.invert" {this.tilt=PI()-tilt_offset;}
+    let pan_limit=this.mast_limit.pan;let tilt_limit=this.mast_limit.tilt;
+    if a=="school.pan_left" {this.pan=min(pan_limit,pan_target+PI()/6.0)-pan_offset;}
+    if a=="school.pan_right" {this.pan=max(-pan_limit,pan_target-PI()/6.0)-pan_offset;}
+    if a=="school.tilt_up" {this.tilt=min(tilt_limit,tilt_target+PI()/6.0)-tilt_offset;}
+    if a=="school.tilt_down" {this.tilt=max(-tilt_limit,tilt_target-PI()/6.0)-tilt_offset;}
+    if a=="school.invert" {this.tilt=min(tilt_limit,PI())-tilt_offset;}
     if a=="school.home" {this.pan=-pan_offset;this.tilt=-tilt_offset;}
     if a=="school.stereo" {show_stereo(me);}
     if a=="school.new_view" {if !is_unattended(){checked(cmd("CreateCameraFeed",#{}));}}

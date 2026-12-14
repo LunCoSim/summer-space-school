@@ -20,7 +20,7 @@ Select the rover's `Electrical` network in Models or the live ports view. Its co
 
 | Input | Meaning |
 |---|---|
-| `pan_command_rad`, `tilt_command_rad` | Camera commands in radians; each limited to ±pi, with finite powered slew. Pointing requires the powered OBC and payload bus, independently of science acquisition. Tilt pi is inverted. |
+| `pan_command_rad`, `tilt_command_rad` | Camera commands in radians, limited by the travel limits and slew rate authored on `MastDrive` (`parameters:pan_limit_rad`, `parameters:tilt_limit_rad`, `parameters:slew_rad_s`; ±pi and 0.35 rad/s). The workshop buttons read the same limits. Pointing requires the powered OBC and payload bus, independently of science acquisition. Tilt pi is inverted. |
 | `mast_pan_jog`, `mast_tilt_jog` (rover root) | Held jog demand from -1 to 1. It moves the mast target at the slew rate as an offset on the commanded angle, and the offset stays after release. The rover's `Controls` binds `auxiliary_1`/`auxiliary_2` (I/K by default) to tilt and `auxiliary_3`/`auxiliary_4` (J/L) to pan. `camera_pan_target_rad`/`camera_tilt_target_rad` report the effective target. |
 | `payload_request` | 1 enables nonessential payload, subject to EPS SOC admission; 0 sheds it. |
 | `science_request`, `hazard_request` | OBC capture duty requests, 0..1. |
