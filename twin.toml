@@ -20,6 +20,12 @@ scene = "sim/scenes/tests/rover_mission_systems.usda"
 script = "sim/scenarios/tests/rover_mission_systems.rhai"
 verdict_channel = "ROVER_MISSION_SYSTEMS"
 
+[[verification.cases]]
+name = "SchoolRoverMission::structure"
+scene = "sim/scenes/tests/lunokhod2_physics.usda"
+script = "sim/scenarios/tests/lunokhod2_physics.rhai"
+verdict_channel = "LUNOKHOD2_PHYSICS"
+
 [settings]
 "ui.camera_status" = true
 "ui.school_controls" = true
