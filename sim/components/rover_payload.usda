@@ -901,7 +901,7 @@ def Xform "RoverPayload" (
     )
     {
         double size = 1.0
-        custom double3 xformOp:translate = (-0.42, 0.1, -0.925)
+        custom double3 xformOp:translate = (-0.43, 0.015, -0.906)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
         custom double3 xformOp:scale = (0.32, 0.08, 0.22)
         custom bool physics:collisionEnabled = false
@@ -1026,7 +1026,7 @@ def Xform "RoverPayload" (
     def Cube "AntennaBracket"
     {
         double size = 1.0
-        custom double3 xformOp:translate = (-0.42, 0.24, 1.04)
+        custom double3 xformOp:translate = (-0.35, 0.24, 1.04)
         custom double3 xformOp:scale = (0.2, 0.1, 0.44)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         custom bool physics:collisionEnabled = false

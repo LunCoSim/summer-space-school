@@ -777,11 +777,11 @@ def Xform "Lunokhod2" (
     )
     {
         double3 xformOp:translate = (0.0, 0.0, 0.0)
-        double3 xformOp:scale = (1.05, 0.36, 1.2)
-        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        uniform token[] xformOpOrder = ["xformOp:translate"]
         over "Body"
         {
             color3f[] primvars:displayColor = [(0.18000000715255737, 0.20000000298023224, 0.2199999988079071)]
+            custom double3 xformOp:scale = (1.26, 0.072, 1.6)
         }
     }
     def Scope "Electrical" (

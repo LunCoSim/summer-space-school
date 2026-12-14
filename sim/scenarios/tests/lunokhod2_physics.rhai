@@ -7,6 +7,8 @@
 // Guards:
 //   * every wheel, motor, gearbox, battery, panel, and suspension carrier is
 //     present at a sensible attachment location;
+//   * the battery case stays inside the hull, and the retroreflector tray and
+//     antenna bracket clear the hazard cameras (composed geometry bounds);
 //   * the root remains bounded and upright while the suspension takes load;
 //   * the rover travels under its authored drive ports;
 //   * mounted descendants preserve their body-relative radius while driving,
@@ -27,6 +29,32 @@ fn usd_attr(path, attr) {
     let result = query("QueryUsdPrim", #{ path: path, attrs: [attr] });
     if result == () || result.attrs == () { return (); }
     result.attrs[attr]
+}
+
+// Composed render-geometry AABB of one prim, in the stage frame.
+fn geometry_bounds(path) {
+    let result = query("QueryUsdPrim", #{ path: path, geometry_bounds: true });
+    if result == () { return (); }
+    result.geometry_bounds
+}
+
+fn bounds_inside(inner, outer, tolerance) {
+    if inner == () || outer == () { return false; }
+    for axis in 0..3 {
+        if inner.min[axis] < outer.min[axis] - tolerance { return false; }
+        if inner.max[axis] > outer.max[axis] + tolerance { return false; }
+    }
+    true
+}
+
+fn bounds_clear(a, b, tolerance) {
+    if a == () || b == () { return false; }
+    for axis in 0..3 {
+        if a.max[axis] <= b.min[axis] + tolerance || b.max[axis] <= a.min[axis] + tolerance {
+            return true;
+        }
+    }
+    false
 }
 
 fn near_vec3(actual, expected, tolerance) {
@@ -137,7 +165,6 @@ fn side_failures(side, sign, origin, chassis_half, tolerance) {
 fn structural_failures() {
     let failures = [];
     let chassis_scale = usd_attr("/Lunokhod2Physics/Rover/Chassis", "xformOp:scale");
-    let battery_scale = usd_attr("/Lunokhod2Physics/Rover/Battery", "xformOp:scale");
     let battery_pos = usd_attr("/Lunokhod2Physics/Rover/Battery", "xformOp:translate");
     let panel_pos = usd_attr("/Lunokhod2Physics/Rover/SolarPanel", "xformOp:translate");
     let panel_scale = usd_attr("/Lunokhod2Physics/Rover/SolarPanel", "xformOp:scale");
@@ -146,8 +173,6 @@ fn structural_failures() {
 
     failures.push(t_true(near_vec3(chassis_scale, [1.50, 0.59, 1.70], 0.001),
         "chassis final dimensions are not the authored Lunokhod envelope"));
-    failures.push(t_true(near_vec3(battery_scale, [1.05, 0.36, 1.20], 0.001),
-        "battery pack dimensions drifted from the mounted chassis volume"));
     failures.push(t_true(near_vec3(battery_pos, [0.0, 0.0, 0.0], 0.001),
         "battery is not centred inside the chassis"));
     failures.push(t_true(near_vec3(panel_pos, [0.0, 0.298, 0.0], 0.001),
@@ -166,13 +191,19 @@ fn structural_failures() {
     let origin = [0.0, 0.0, 0.0];
     let tolerance = 0.01;
 
-    if battery_scale != () && battery_pos != () {
-        let battery_half = [0.0, 0.0, 0.0];
-        battery_half[0] = battery_scale[0] * 0.5;
-        battery_half[1] = battery_scale[1] * 0.5;
-        battery_half[2] = battery_scale[2] * 0.5;
-        failures.push(t_true(boxes_touch(battery_pos, battery_half, origin, chassis_half, tolerance),
-            "battery box is outside the chassis body"));
+    // The pack's case is sized through its Body prim; its composed geometry,
+    // not an authored scale, must stay inside the hull.
+    let rover = "/Lunokhod2Physics/Rover/";
+    let chassis_bounds = geometry_bounds(rover + "Chassis");
+    failures.push(t_true(bounds_inside(geometry_bounds(rover + "Battery/Body"), chassis_bounds, 0.001),
+        "battery case protrudes from the chassis body"));
+    failures.push(t_true(bounds_clear(geometry_bounds(rover + "RetroreflectorTray"),
+        geometry_bounds(rover + "HazCamFrontL/Housing"), 0.0),
+        "retroreflector tray cuts into the front hazard camera"));
+    for part in ["Housing", "Barrel"] {
+        failures.push(t_true(bounds_clear(geometry_bounds(rover + "AntennaBracket"),
+            geometry_bounds(rover + "HazCamRearL/" + part), 0.0),
+            "antenna bracket cuts into the rear hazard camera " + part));
     }
 
     if rear_pos != () && rear_scale != () {
