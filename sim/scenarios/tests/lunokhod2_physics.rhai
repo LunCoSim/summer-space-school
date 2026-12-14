@@ -7,8 +7,9 @@
 // Guards:
 //   * every wheel, motor, gearbox, battery, panel, and suspension carrier is
 //     present at a sensible attachment location;
-//   * the battery case stays inside the hull, and the retroreflector tray and
-//     antenna bracket clear the hazard cameras (composed geometry bounds);
+//   * the battery case stays inside the hull, and no two components'
+//     visible parts intersect unless they are a declared mount
+//     (composed geometry bounds of every part);
 //   * the root remains bounded and upright while the suspension takes load;
 //   * the rover travels under its authored drive ports;
 //   * mounted descendants preserve their body-relative radius while driving,
@@ -47,14 +48,87 @@ fn bounds_inside(inner, outer, tolerance) {
     true
 }
 
-fn bounds_clear(a, b, tolerance) {
-    if a == () || b == () { return false; }
-    for axis in 0..3 {
-        if a.max[axis] <= b.min[axis] + tolerance || b.max[axis] <= a.min[axis] + tolerance {
-            return true;
-        }
+// Intended contact between components, by component family (the name before
+// the first "_"): wheel stations, the drivetrain and the stacked mast parts
+// are mounted into each other. Hull parts are mounted on by everything.
+fn mount_pairs() {
+    [
+        ["SuspensionMounts", "Wheel"], ["SuspensionMounts", "Gearbox"],
+        ["Gearbox", "Wheel"], ["Gearbox", "Motor"],
+        ["Antenna", "AntennaBracket"],
+        ["MastBracket", "MastFoot"], ["MastColumn", "MastFoot"], ["MastFoot", "MastHarness"],
+        ["MastCollar", "MastColumn"], ["MastCollar", "MastHarness"],
+        ["FrontInstrumentPanel", "Penetrometer"], ["Dosimeter", "FrontBlanket"]]
+}
+fn hull_families() { ["Chassis", "HullSkin", "HullRail", "HullRib"] }
+
+fn component_family(rover, path) {
+    let component = path.sub_string(rover.len()).split("/")[0];
+    component.split("_")[0]
+}
+
+fn is_mount(a, b) {
+    let hull = hull_families();
+    if hull.contains(a) || hull.contains(b) { return true; }
+    for pair in mount_pairs() {
+        if (pair[0] == a && pair[1] == b) || (pair[0] == b && pair[1] == a) { return true; }
     }
     false
+}
+
+// Every pair of parts from different components whose bounds interpenetrate
+// by more than 1 cm on all three axes is reported, unless the pair is a
+// declared mount or both parts are hidden inside the hull. Parts are swept
+// along x so only pairs whose x ranges overlap are compared, and the sweep is
+// spread over the settle ticks to stay within the per-tick script budget.
+fn overlap_scan_start(rover) {
+    let hull = geometry_bounds(rover + "Chassis");
+    let record = query("QueryUsdPrim", #{ path: rover.sub_string(0, rover.len() - 1), topology: true });
+    if hull == () || record == () || record.topology == () {
+        return #{ done: true, found: ["rover topology is unavailable"] };
+    }
+    let hull_parts = hull_families();
+    let parts = [];
+    for part in record.topology.parts {
+        if part.bounds == () { continue; }
+        let family = component_family(rover, part.path);
+        if hull_parts.contains(family) { continue; }
+        parts.push(#{ path: part.path.sub_string(rover.len()), family: family,
+            component: part.path.sub_string(rover.len()).split("/")[0],
+            lo: part.bounds.min, hi: part.bounds.max,
+            hidden: bounds_inside(part.bounds, hull, 0.001) });
+    }
+    parts.sort(|a, b| if a.lo[0] < b.lo[0] { -1 } else if a.lo[0] > b.lo[0] { 1 } else { 0 });
+    #{ parts: parts, i: 0, j: 1, found: [], done: parts.len() < 2 }
+}
+
+fn overlap_scan_step(scan, budget) {
+    let tolerance = 0.01;
+    let parts = scan.parts;
+    let count = parts.len();
+    let i = scan.i;
+    let j = scan.j;
+    while budget > 0 && i < count {
+        let a = parts[i];
+        if j >= count || parts[j].lo[0] >= a.hi[0] - tolerance {
+            i += 1;
+            j = i + 1;
+            continue;
+        }
+        let b = parts[j];
+        j += 1;
+        budget -= 1;
+        if a.component == b.component || (a.hidden && b.hidden) { continue; }
+        if min(a.hi[1], b.hi[1]) - max(a.lo[1], b.lo[1]) <= tolerance { continue; }
+        if min(a.hi[2], b.hi[2]) - max(a.lo[2], b.lo[2]) <= tolerance { continue; }
+        if min(a.hi[0], b.hi[0]) - b.lo[0] <= tolerance { continue; }
+        if is_mount(a.family, b.family) { continue; }
+        scan.found.push(a.path + " x " + b.path);
+    }
+    scan.i = i;
+    scan.j = j;
+    scan.done = i >= count;
+    scan
 }
 
 fn near_vec3(actual, expected, tolerance) {
@@ -162,7 +236,7 @@ fn side_failures(side, sign, origin, chassis_half, tolerance) {
 // or axle still has a millimetre-scale air gap. QueryUsdPrim reads the composed
 // USD attributes used to build the live scene, so this remains a real runtime
 // regression rather than a source-text check.
-fn structural_failures() {
+fn structural_failures(overlap_scan) {
     let failures = [];
     let chassis_scale = usd_attr("/Lunokhod2Physics/Rover/Chassis", "xformOp:scale");
     let battery_pos = usd_attr("/Lunokhod2Physics/Rover/Battery", "xformOp:translate");
@@ -197,13 +271,10 @@ fn structural_failures() {
     let chassis_bounds = geometry_bounds(rover + "Chassis");
     failures.push(t_true(bounds_inside(geometry_bounds(rover + "Battery/Body"), chassis_bounds, 0.001),
         "battery case protrudes from the chassis body"));
-    failures.push(t_true(bounds_clear(geometry_bounds(rover + "RetroreflectorTray"),
-        geometry_bounds(rover + "HazCamFrontL/Housing"), 0.0),
-        "retroreflector tray cuts into the front hazard camera"));
-    for part in ["Housing", "Barrel"] {
-        failures.push(t_true(bounds_clear(geometry_bounds(rover + "AntennaBracket"),
-            geometry_bounds(rover + "HazCamRearL/" + part), 0.0),
-            "antenna bracket cuts into the rear hazard camera " + part));
+    failures.push(t_true(overlap_scan != () && overlap_scan.done,
+        "part overlap scan did not finish during settling"));
+    if overlap_scan != () {
+        failures.push(t_true(overlap_scan.found.is_empty(), `parts intersect: ${overlap_scan.found}`));
     }
 
     if rear_pos != () && rear_scale != () {
@@ -275,6 +346,7 @@ fn on_start(me, ctx) {
     this.solar_incidence = ();
     this.soc = ();
     this.structural_failures = [];
+    this.overlap_scan = ();
 
     this.required_paths = [
         "/Lunokhod2Physics/Rover/Chassis",
@@ -337,10 +409,15 @@ fn on_tick(me, ctx) {
 
     if this.phase == "settle" {
         brake(this.rover);
+        if this.overlap_scan == () {
+            this.overlap_scan = overlap_scan_start("/Lunokhod2Physics/Rover/");
+        } else if !this.overlap_scan.done {
+            this.overlap_scan = overlap_scan_step(this.overlap_scan, 400);
+        }
         if this.t < SETTLE_S { return; }
 
         this.start_pos = p;
-        this.structural_failures = structural_failures();
+        this.structural_failures = structural_failures(this.overlap_scan);
         let all = descendants(this.rover);
         for part in all {
             let r0 = distance(world_pos(part.id), p);
