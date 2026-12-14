@@ -31,7 +31,7 @@ fn on_start(me,ctx) {
     screen(this.screen_root, this.screen_body, false);
     this.pan=get(this.e,"pan_command_rad");this.tilt=get(this.e,"tilt_command_rad");this.observe=get(this.e,"science_request")>0.5;this.hazards=get(this.e,"hazard_request")>0.5;this.transmit=get(this.e,"transmit_request")>0.5;this.payload=get(this.e,"payload_request")>0.5;this.exposure=false;this.cutaway=false;this.screen=false;
     this.hud_groups=load_hud_groups();
-    if get_twin_setting("ui.school_hud_settings")==true {set_twin_setting("ui.school_hud_settings",false);}
+    this.settings_open=false;show_settings(false);
     this.photos=[];this.photo_pending=();this.photo_sequence=0;this.photo_complete=false;
     this.attempt=0;this.running=false;this.scores=[];this.intro=0;this.last_sec=-1;
     hud_perspectives(HUD,["sandbox_view"]);
@@ -107,9 +107,14 @@ fn on_event(me,evt,ctx) {
     if a=="school.home" {this.pan=0.0;this.tilt=0.0;}
     if a=="school.stereo" {show_stereo(me);}
     if a=="school.new_view" {if !is_unattended(){checked(cmd("CreateCameraFeed",#{}));}}
-    if a=="school.hud_settings" {let show=get_twin_setting("ui.school_hud_settings");set_twin_setting("ui.school_hud_settings",show!=true);}
-    if a.starts_with("school.hud_group_") {let group=a.sub_string(17);if this.hud_groups[group]==(){notify_kind("Unknown HUD group: "+group,"warn");return;}this.hud_groups[group]=!this.hud_groups[group];set_twin_setting("ui.school_hud_groups",this.hud_groups);telemetry(this);}
-    if a=="school.hud_controls" {let show=get_twin_setting("ui.school_controls");set_twin_setting("ui.school_controls",show==false);}
+    if a=="school.hud_settings" {
+        // The settings page lives in the mission panel, so opening it also shows the panel.
+        if get_twin_setting("ui.school_controls")==false {set_twin_setting("ui.school_controls",true);this.settings_open=true;} else {this.settings_open=!this.settings_open;}
+        show_settings(this.settings_open);
+    }
+    if a=="school.hud_settings_done" {this.settings_open=false;show_settings(false);}
+    if a.starts_with("school.hud_group_") {let group=a.sub_string(17);if this.hud_groups[group]==(){notify_kind("Unknown HUD group: "+group,"warn");return;}this.hud_groups[group]=!this.hud_groups[group];set_twin_setting("ui.school_hud_group_"+group,this.hud_groups[group]);telemetry(this);}
+    if a=="school.hud_controls" {let show=get_twin_setting("ui.school_controls");set_twin_setting("ui.school_controls",show==false);this.settings_open=false;show_settings(false);}
     if a=="school.feed_mast" {show_feed(me,"/MastPan/MastTilt/StereoLeft","MAST · rendered live view");}
     if a=="school.feed_front" {show_feed(me,"/HazCamFrontL/View","FRONT HAZARD · rendered live view");}
     if a=="school.feed_rear" {show_feed(me,"/HazCamRearL/View","REAR HAZARD · rendered live view");}
@@ -198,10 +203,16 @@ fn telemetry(state) {
 }
 
 fn load_hud_groups() {
-    let saved=get_twin_setting("ui.school_hud_groups");
     let groups=#{power:true,data:false,comms:true,mast:false,mode:true};
-    if saved!=(){for key in groups.keys(){if saved[key]!=(){groups[key]=saved[key];}}}
+    for key in groups.keys() {
+        let saved=get_twin_setting("ui.school_hud_group_"+key);
+        if saved!=() {groups[key]=saved;}
+    }
     groups
+}
+// Which page of the mission panel is shown. Screen state, not a saved preference.
+fn show_settings(open) {
+    if !is_unattended() {checked(cmd("SetRuntimeUiValues",#{namespace:"school-rover",values:#{settings_open:#{Bool:open}}}));}
 }
 fn show_stereo(me) {
     if is_unattended(){return;}

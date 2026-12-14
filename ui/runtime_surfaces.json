@@ -9,6 +9,22 @@
       "bindings": {
         "status": {
           "source": "status"
+        },
+        "main_display": {
+          "source": "settings_open",
+          "map": {
+            "true": "none",
+            "false": "flex"
+          },
+          "css": true
+        },
+        "settings_display": {
+          "source": "settings_open",
+          "map": {
+            "true": "flex",
+            "false": "none"
+          },
+          "css": true
         }
       },
       "visible_in_perspective": "sandbox_view",
@@ -25,30 +41,8 @@
         "height": 585
       },
       "setting": "ui.school_controls",
-      "setting_default": true
-    },
-    {
-      "id": "school-hud-settings",
-      "template": "ui/rover_hud_settings.html",
-      "stylesheet": "ui/rover_mission.css",
-      "namespace": "school-hud-settings",
-      "bindings": {},
-      "setting": "ui.school_hud_settings",
-      "setting_default": false,
-      "visible_in_perspective": "sandbox_view",
-      "modal": true,
-      "dismiss_action": "school.hud_settings",
-      "interactive": true,
-      "placement": {
-        "mode": "viewport",
-        "anchor": "center",
-        "offset": [
-          0,
-          0
-        ],
-        "width": 460,
-        "height": 465
-      }
+      "setting_default": true,
+      "title": "Rover mission"
     },
     {
       "id": "school-hud-button",
@@ -67,7 +61,8 @@
         ],
         "width": 150,
         "height": 30
-      }
+      },
+      "title": "HUD settings button"
     }
   ]
 }

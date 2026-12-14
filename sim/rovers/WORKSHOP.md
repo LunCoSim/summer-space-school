@@ -85,11 +85,13 @@ to follow the displayed image area's physical pixels after resizing, or
 Resolution and camera selection are independent for every view. A rejected
 allocation keeps the last valid image and shows its reason in the menu.
 
-**HUD settings** stays available even when the main controls are hidden. Choose
-which power, data, comms, mast and mode readouts to show. These group selections
-are retained in this Twin's settings. Right-click a mission/telemetry card to
-change width, text size and dragging for the current scene. Main controls are
-draggable through the authored surface header. The Twin-owned `ui/` manifest,
+**HUD settings** switches the mission panel to its settings page, and shows the
+panel again if **Main controls** hid it. Choose which power, data, comms, mast
+and mode readouts to show; **Done** returns to the controls. Each group choice
+is retained as a `ui.school_hud_group_*` Twin setting. Which page is open is
+screen state (`SetRuntimeUiValues`) and is not saved. Right-click a
+mission/telemetry card to change width, text size and dragging for the current
+scene. The mission panel is dragged by its title. The Twin-owned `ui/` manifest,
 HTML and CSS supply the editable layout and button catalog.
 
 The opaque teaching screen is hidden in the opening view. Enable it in HUD settings or advance to demonstration step 3. Its label identifies it as a teaching prop, and the classroom control switches visibility, physical contact and native radio occlusion together. Retracting the screen restores the radio path even when the rover stays behind it. Both this control and **Systems cutaway** operate live and leave the USD document generation unchanged.

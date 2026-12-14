@@ -188,13 +188,6 @@ def Xform "Traverse" (
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @twin:/sim/scenarios/rover_workshop.rhai@
         }
-        def Scope "HudSettings" (
-            prepend apiSchemas = ["LunCoUiSchemaAPI"]
-        )
-        {
-            string lunco:ui:surfaceId = "school-hud-settings"
-            string lunco:ui:visibilityMode = "always"
-        }
         def Scope "HudButton" (
             prepend apiSchemas = ["LunCoUiSchemaAPI"]
         )
