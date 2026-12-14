@@ -202,6 +202,13 @@ def Xform "Traverse" (
             string lunco:ui:surfaceId = "school-hud-button"
             string lunco:ui:visibilityMode = "always"
         }
+        def Scope "MissionControls" (
+            prepend apiSchemas = ["LunCoUiSchemaAPI"]
+        )
+        {
+            string lunco:ui:surfaceId = "school-rover-controls"
+            string lunco:ui:visibilityMode = "always"
+        }
     }
     def Camera "WorkshopView" (
         prepend references = @lunco://components/cameras/visual_review_camera.usda@</VisualReviewCamera>

@@ -13,7 +13,7 @@
       },
       "visible_in_perspective": "sandbox_view",
       "interactive": true,
-      "draggable": true,
+      "draggable": false,
       "placement": {
         "mode": "window",
         "anchor": "top_right",
@@ -22,7 +22,26 @@
           132
         ],
         "width": 370,
-        "height": 585
+        "height": 100
+      }
+    },
+    {
+      "id": "school-rover-controls",
+      "template": "ui/rover_mission_controls.html",
+      "stylesheet": "ui/rover_mission.css",
+      "namespace": "school-rover-controls",
+      "bindings": {},
+      "visible_in_perspective": "sandbox_view",
+      "interactive": true,
+      "placement": {
+        "mode": "window",
+        "anchor": "top_right",
+        "offset": [
+          -16,
+          238
+        ],
+        "width": 370,
+        "height": 479
       },
       "setting": "ui.school_controls",
       "setting_default": true

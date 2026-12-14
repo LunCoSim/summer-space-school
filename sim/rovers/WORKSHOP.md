@@ -88,9 +88,13 @@ allocation keeps the last valid image and shows its reason in the menu.
 **HUD settings** stays available even when the main controls are hidden. Choose
 which power, data, comms, mast and mode readouts to show. These group selections
 are retained in this Twin's settings. Right-click a mission/telemetry card to
-change width, text size and dragging for the current scene. Main controls are
-draggable through the authored surface header. The Twin-owned `ui/` manifest,
-HTML and CSS supply the editable layout and button catalog.
+change width, text size and dragging for the current scene. **Fold / unfold**
+in the Rover Mission Lab header hides or shows the control buttons; the title
+and status stay visible. The choice is the Twin setting `ui.school_controls`
+(also **Main controls** in HUD settings), so it is kept across reloads. The
+header and the buttons are two surfaces anchored at the top right, so they are
+not draggable. The Twin-owned `ui/` manifest, HTML and CSS supply the editable
+layout and button catalog.
 
 The opaque teaching screen is hidden in the opening view. Enable it in HUD settings or advance to demonstration step 3. Its label identifies it as a teaching prop, and its actual native occlusion drives the base-link result.
 
