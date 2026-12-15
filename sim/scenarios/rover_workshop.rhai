@@ -15,15 +15,28 @@ fn simulation_dependencies(me,ctx) {
     targets.push(find_path_in_stage(me, SCREEN + "/Body"));
     #{modelica_entities:[find_path_in_stage(me, ROOT),find_path_in_stage(me, ROOT+"/Electrical")],
       entity_reads:[find_path_in_stage(me, ROOT),find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoLeft"),find_path_in_stage(me, ROOT+"/MastPan/MastTilt/StereoRight"),find_path_in_stage(me, ROOT+"/HazCamFrontL/View"),find_path_in_stage(me, ROOT+"/HazCamRearL/View"),find_path_in_stage(me, "/Traverse/SurveyTarget")],
-      entity_writes:targets,query_reads:["Raycast","TerrainRaycast"],required_inputs:[]}
+      entity_writes:targets,query_reads:["Raycast","TerrainRaycast","QueryUsdPrim"],required_inputs:[]}
 }
 fn checked(result) { if !result.ok { throw "Workshop command rejected: "+result; } result }
 fn write(e, values) { checked(cmd("SetPorts",#{target:e,writes:values})); }
 fn show_feed(me,path,label) {
     if !is_unattended() { checked(cmd("SetCameraFeed",#{source:find_path_in_stage(me, ROOT+path),label:label})); }
 }
+// The mast's authored travel limits bound the button steps; the mast model
+// applies the same parameters to held keys.
+fn mast_limits() {
+    let names=["parameters:pan_limit_rad","parameters:tilt_limit_rad"];
+    let record=query("QueryUsdPrim",#{path:ROOT+"/MastDrive",attrs:names});
+    if record==() || record.attrs==() {throw "Workshop mast "+ROOT+"/MastDrive is missing";}
+    for name in names {
+        let value=record.attrs[name];
+        if type_of(value)!="f64" || value<=0.0 {throw "Workshop mast requires a positive authored "+name;}
+    }
+    #{pan:record.attrs[names[0]],tilt:record.attrs[names[1]]}
+}
 fn on_start(me,ctx) {
     this.e=find_path_in_stage(me, ROOT+"/Electrical"); this.rover=find_path_in_stage(me, ROOT);
+    this.mast_limit=mast_limits();
     this.hull = hull_parts(me);
     this.screen_root = find_path_in_stage(me, SCREEN);
     this.screen_body = find_path_in_stage(me, SCREEN + "/Body");
@@ -36,7 +49,7 @@ fn on_start(me,ctx) {
     this.attempt=0;this.running=false;this.scores=[];this.intro=0;this.last_sec=-1;
     hud_perspectives(HUD,["sandbox_view"]);
     if !is_unattended(){checked(cmd("SetGuidedHudLayout",#{hud:"school-telemetry",width:460.0,text_scale:1.1,draggable:false}));}
-    hint(HUD,"PHOTO SURVEY: photograph the marked boulder from three sides. Start with an 18–30 m context image, then a 6–12 m detail. Move ≥5 m and ≥35° around the target between images.");
+    hint(HUD,"PHOTO SURVEY: photograph the marked boulder from three sides. Start with an 18–30 m context image, then a 6–12 m detail. Move ≥5 m and ≥35° around the target between images. Aim the mast by holding "+input_hint("auxiliary_1")+"/"+input_hint("auxiliary_2")+" (tilt) and "+input_hint("auxiliary_3")+"/"+input_hint("auxiliary_4")+" (pan).");
     photo_progress(this);
     if !is_unattended() {
         checked(guided_hud_actions(HUD,"rover_workshop","action",[#{id:"intro",label:"3-minute demonstration: next step",enabled:true}]));
@@ -64,7 +77,7 @@ fn next_intro(state) {
     } else if state.intro==2 {
         state.observe=true;state.transmit=false;state.payload=true;
         write(state.e,[["science_request",1.0],["payload_request",1.0],["transmit_request",0.0]]);
-        hint(HUD,"2 / 4 · Observe with radio quiet. Pan, tilt and invert the mast. Watch accepted and stored MB rise; switching on science costs watts.");
+        hint(HUD,"2 / 4 · Observe with radio quiet. Pan, tilt and invert the mast (or hold "+input_hint("auxiliary_1")+"/"+input_hint("auxiliary_2")+" tilt, "+input_hint("auxiliary_3")+"/"+input_hint("auxiliary_4")+" pan). Watch accepted and stored MB rise; switching on science costs watts.");
     } else if state.intro==3 {
         screen(state.screen_root, state.screen_body, true);state.screen=true;
         state.transmit=true;write(state.e,[["transmit_request",1.0]]);
@@ -98,13 +111,18 @@ fn on_event(me,evt,ctx) {
     if a=="school.hazards" {this.hazards=get(e,"hazard_request")<0.5;write(e,[["hazard_request",if this.hazards{1.0}else{0.0}]]);}
     if a=="school.transmit" {this.transmit=get(e,"transmit_request")<0.5;write(e,[["transmit_request",if this.transmit{1.0}else{0.0}]]);}
     if a=="school.payload" {this.payload=get(e,"payload_request")<0.5;write(e,[["payload_request",if this.payload{1.0}else{0.0}]]);}
+    // Held I/K/J/L keys add an offset to the commanded angles inside the mast
+    // model. Buttons step or set the effective target, so they subtract it.
     this.pan=get(e,"pan_command_rad");this.tilt=get(e,"tilt_command_rad");
-    if a=="school.pan_left" {this.pan=min(PI(),this.pan+PI()/6.0);}
-    if a=="school.pan_right" {this.pan=max(-PI(),this.pan-PI()/6.0);}
-    if a=="school.tilt_up" {this.tilt=min(PI(),this.tilt+PI()/6.0);}
-    if a=="school.tilt_down" {this.tilt=max(-PI(),this.tilt-PI()/6.0);}
-    if a=="school.invert" {this.tilt=PI();}
-    if a=="school.home" {this.pan=0.0;this.tilt=0.0;}
+    let pan_target=get(e,"camera_pan_target_rad");let tilt_target=get(e,"camera_tilt_target_rad");
+    let pan_offset=pan_target-this.pan;let tilt_offset=tilt_target-this.tilt;
+    let pan_limit=this.mast_limit.pan;let tilt_limit=this.mast_limit.tilt;
+    if a=="school.pan_left" {this.pan=min(pan_limit,pan_target+PI()/6.0)-pan_offset;}
+    if a=="school.pan_right" {this.pan=max(-pan_limit,pan_target-PI()/6.0)-pan_offset;}
+    if a=="school.tilt_up" {this.tilt=min(tilt_limit,tilt_target+PI()/6.0)-tilt_offset;}
+    if a=="school.tilt_down" {this.tilt=max(-tilt_limit,tilt_target-PI()/6.0)-tilt_offset;}
+    if a=="school.invert" {this.tilt=min(tilt_limit,PI())-tilt_offset;}
+    if a=="school.home" {this.pan=-pan_offset;this.tilt=-tilt_offset;}
     if a=="school.stereo" {show_stereo(me);}
     if a=="school.new_view" {if !is_unattended(){checked(cmd("CreateCameraFeed",#{}));}}
     if a=="school.hud_settings" {
@@ -176,8 +194,9 @@ fn telemetry(state) {
     let delivered="Delivered "+number(get(e,"delivered_mb"),1)+" MB · Lost "+number(get(e,"rejected_mb"),1)+" MB";
     let link=if get(e,"link_connected")>0.5 {"BASE IN SIGHT"}else{"BASE OCCLUDED"};
     link+=" · Actual "+number(get(e,"downlink_bps")/1.0e6,2)+" / capacity "+number(get(e,"link_capacity_bps")/1.0e6,2)+" Mbps";
-    let mast="Mast pan "+number(get(e,"camera_pan_rad")*180.0/PI(),0)+"° / target "+number(get(e,"pan_command_rad")*180.0/PI(),0)+"°";
-    mast+=" · tilt "+number(get(e,"camera_tilt_rad")*180.0/PI(),0)+"° / target "+number(get(e,"tilt_command_rad")*180.0/PI(),0)+"°";
+    let mast="Mast pan "+number(get(e,"camera_pan_rad")*180.0/PI(),0)+"° / target "+number(get(e,"camera_pan_target_rad")*180.0/PI(),0)+"°";
+    mast+=" · tilt "+number(get(e,"camera_tilt_rad")*180.0/PI(),0)+"° / target "+number(get(e,"camera_tilt_target_rad")*180.0/PI(),0)+"°";
+    mast+=" · hold "+input_hint("auxiliary_1")+"/"+input_hint("auxiliary_2")+" tilt, "+input_hint("auxiliary_3")+"/"+input_hint("auxiliary_4")+" pan";
     let mode=if get(e,"science_bps")>1.0 {"SCIENCE CAMERAS ON"}else{"SCIENCE CAMERAS OFF"};
     mode+=" · "+if get(e,"hazard_bps")>1.0 {"HAZARDS ON"}else{"HAZARDS OFF"};
     mode+=" · "+if state.transmit {"RADIO ON"}else{"RADIO QUIET"};

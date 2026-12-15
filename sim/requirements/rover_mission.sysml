@@ -19,6 +19,10 @@ package SchoolRoverMission {
         attribute role : EvidenceSourceRole = EvidenceSourceRole::Reference;
         attribute locator : SourceLocator = "twin:/sim/rovers/ROVER_MISSION.md";
     }
+    part structureTest : EvidenceSource {
+        attribute role : EvidenceSourceRole = EvidenceSourceRole::Reference;
+        attribute locator : SourceLocator = "twin:/sim/scenarios/tests/lunokhod2_physics.rhai";
+    }
 
     part def Rover {
         part flightComputer;
@@ -46,15 +50,27 @@ package SchoolRoverMission {
         subject rover : Rover;
         require ObservedAcceptance;
     }
+    requirement structuralIntegrity {
+        doc /* Every rover part shall be mounted to the part that carries it: no two components shall intersect except at a declared mount, the battery case shall stay inside the hull, and mounted parts shall stay attached while the rover settles and drives on flat ground. */
+        subject rover : Rover;
+        require ObservedAcceptance;
+    }
     satisfy payloadOperations by rover;
     satisfy dataRecovery by rover;
     satisfy scientificValidity by rover;
+    satisfy structuralIntegrity by rover;
     verification missionSystems {
         subject rover : Rover;
         objective {
             verify payloadOperations;
             verify dataRecovery;
             verify scientificValidity;
+        }
+    }
+    verification structure {
+        subject rover : Rover;
+        objective {
+            verify structuralIntegrity;
         }
     }
     part payloadEvidence : RequirementEvidence {
@@ -64,6 +80,10 @@ package SchoolRoverMission {
     part dataEvidence : RequirementEvidence {
         ref targetRequirement = dataRecovery;
         ref sources = (missionBrief);
+    }
+    part structureEvidence : RequirementEvidence {
+        ref targetRequirement = structuralIntegrity;
+        ref sources = (structureTest);
     }
     part scienceEvidence : RequirementEvidence {
         ref targetRequirement = scientificValidity;

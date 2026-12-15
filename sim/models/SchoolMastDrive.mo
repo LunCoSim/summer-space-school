@@ -9,7 +9,11 @@ model SchoolMastDrive "Powered, rate-limited two-axis camera pointing"
   parameter Real p_axis_slew_w(unit="W") = 8.0 "Additional input per axis at full slew";
   input Real pan_command_rad;
   input Real tilt_command_rad;
+  input Real pan_jog "Held pan demand from -1 to 1; moves the target at the slew rate";
+  input Real tilt_jog "Held tilt demand from -1 to 1; moves the target at the slew rate";
   input Real enable;
+  output Real pan_target_rad "Commanded angle plus held-jog offset, within travel";
+  output Real tilt_target_rad "Commanded angle plus held-jog offset, within travel";
   output Real pan_rad;
   output Real tilt_rad;
   output Real heat_w;
@@ -18,14 +22,24 @@ model SchoolMastDrive "Powered, rate-limited two-axis camera pointing"
 protected
   Real pan_rate;
   Real tilt_rate;
+  Real active;
+  Real pan_offset(start=0, fixed=true);
+  Real tilt_offset(start=0, fixed=true);
 equation
   assert(tau > 0 and slew_rad_s > 0 and pan_limit_rad > 0 and tilt_limit_rad > 0,
     "Mast requires positive time constant, slew rate and travel limits");
   assert(p_controller_w >= 0 and p_axis_slew_w >= 0, "Mast electrical demand coefficients must be nonnegative");
-  pan_rate = powered*max(0.0,min(1.0,enable))*max(-slew_rad_s,min(slew_rad_s,
-    (max(-pan_limit_rad,min(pan_limit_rad,pan_command_rad))-pan.angle)/tau));
-  tilt_rate = powered*max(0.0,min(1.0,enable))*max(-slew_rad_s,min(slew_rad_s,
-    (max(-tilt_limit_rad,min(tilt_limit_rad,tilt_command_rad))-tilt.angle)/tau));
+  active = powered*max(0.0,min(1.0,enable));
+  // A held jog moves the target, not the axis: the servo keeps its slew limit,
+  // and the offset stops at the travel limits instead of winding up beyond them.
+  der(pan_offset) = active*min(5*(pan_limit_rad-(pan_command_rad+pan_offset)),
+    max(-5*(pan_limit_rad+pan_command_rad+pan_offset), slew_rad_s*max(-1.0,min(1.0,pan_jog))));
+  der(tilt_offset) = active*min(5*(tilt_limit_rad-(tilt_command_rad+tilt_offset)),
+    max(-5*(tilt_limit_rad+tilt_command_rad+tilt_offset), slew_rad_s*max(-1.0,min(1.0,tilt_jog))));
+  pan_target_rad = max(-pan_limit_rad,min(pan_limit_rad,pan_command_rad+pan_offset));
+  tilt_target_rad = max(-tilt_limit_rad,min(tilt_limit_rad,tilt_command_rad+tilt_offset));
+  pan_rate = active*max(-slew_rad_s,min(slew_rad_s,(pan_target_rad-pan.angle)/tau));
+  tilt_rate = active*max(-slew_rad_s,min(slew_rad_s,(tilt_target_rad-tilt.angle)/tau));
   pan.cmd = pan.angle+tau*pan_rate;
   tilt.cmd = tilt.angle+tau*tilt_rate;
   pan_rad = pan.angle;

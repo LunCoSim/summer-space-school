@@ -6,6 +6,16 @@ The removed spheres represented camera housings, a magnetometer head and a laser
 
 ## Ownership and wiring
 
+Each wheel has one axle-centred render group from
+`sim/components/wheel_assembly.usda`. Its local +X points inboard. The tread,
+rim, reducer and motor sleeve travel together with the wheel. The electrical
+motor, transmission and their colliders stay at the chassis mounts. The
+visible sleeves are rotationally symmetric and have no colliders.
+
+The flat-ground physics test checks all eight mounting offsets at rest and
+measures the hub-to-housing distances under load. It collects composed part
+bounds in batches before checking intersections across component families.
+
 `lunokhod2.usda` composes the shared drivetrain and Twin-owned `../components/rover_payload.usda`. USD owns geometry, standard materials, bodies, hinges and connections. `School*.mo` models under `../models` own continuous equipment behavior. The generic engine camera-feed renderer displays a selected native camera without replacing the external viewport. There are no third-party changes.
 
 The existing battery and solar deck remain the electrical sources. EPS distributes power through resistive essential/payload branches; it does not add an ideal voltage source. OBC, recorder and hazard cameras use the essential branch. Science camera, dosimeter, mast and RF amplifier use the shed-able branch. The OBC gates payload capture and explicit transmitter authorization. EPS sheds the payload below its authored SOC threshold and restores it above the separate recovery threshold. Existing traction wiring remains on the battery bus.
@@ -20,7 +30,8 @@ Select the rover's `Electrical` network in Models or the live ports view. Its co
 
 | Input | Meaning |
 |---|---|
-| `pan_command_rad`, `tilt_command_rad` | Camera commands in radians; each limited to ±pi, with finite powered slew. Pointing requires the powered OBC and payload bus, independently of science acquisition. Tilt pi is inverted. |
+| `pan_command_rad`, `tilt_command_rad` | Camera commands in radians, limited by the travel limits and slew rate authored on `MastDrive` (`parameters:pan_limit_rad`, `parameters:tilt_limit_rad`, `parameters:slew_rad_s`; ±pi and 0.35 rad/s). The workshop buttons read the same limits. Pointing requires the powered OBC and payload bus, independently of science acquisition. Tilt pi is inverted. |
+| `mast_pan_jog`, `mast_tilt_jog` (rover root) | Held jog demand from -1 to 1. It moves the mast target at the slew rate as an offset on the commanded angle, and the offset stays after release. The rover's `Controls` binds `auxiliary_1`/`auxiliary_2` (I/K by default) to tilt and `auxiliary_3`/`auxiliary_4` (J/L) to pan. `camera_pan_target_rad`/`camera_tilt_target_rad` report the effective target. |
 | `payload_request` | 1 enables nonessential payload, subject to EPS SOC admission; 0 sheds it. |
 | `science_request`, `hazard_request` | OBC capture duty requests, 0..1. |
 | `transmit_request` | OBC RF authorization, 0..1. Disabled retains amplifier standby draw, advertises no RF service and preserves recorder data. |

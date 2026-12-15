@@ -1,7 +1,7 @@
 // Integrated payload gate: native gimbals, powered instruments, storage and recovery.
 const ROOT = "/RoverMissionTest/Rover";
 fn simulation_dependencies(me, ctx) {
-    #{modelica_entities:[find_path(ROOT+"/Electrical")],
+    #{modelica_entities:[find_path(ROOT),find_path(ROOT+"/Electrical")],
       entity_reads:[find_path(ROOT+"/MastYawJoint"),find_path(ROOT+"/MastTiltJoint")],
       entity_writes:[],query_reads:[],required_inputs:[]}
 }
@@ -47,6 +47,16 @@ fn on_tick(me,ctx) {
         this.failures.push(check(get(e,"link_capacity_bps")>5000000.0 && get(e,"downlink_bps")>0.0,"powered RF budget services the recorder"));
         this.failures.push(check(get(e,"stored_gb")<0.0001 && get(e,"rejected_bps")<1.0,"link restoration drains finite storage"));
         this.failures.push(check(abs(get(find_path(ROOT+"/MastTiltJoint"),"angle"))<0.12,"native camera returns upright after recovery"));
+        // The held pan key's port: a 2 s hold moves the target by about 0.7 rad.
+        write(find_path(ROOT),[["mast_pan_jog",1.0]]);
+        this.phase=4;this.elapsed=0.0;
+    } else if this.phase==4 && this.elapsed>2.0 {
+        write(find_path(ROOT),[["mast_pan_jog",0.0]]);
+        this.phase=5;this.elapsed=0.0;
+    } else if this.phase==5 && this.elapsed>6.0 {
+        let target=get(e,"camera_pan_target_rad");
+        this.failures.push(check(get(e,"pan_command_rad")==0.6 && target>1.1 && target<1.5,"a held pan jog moves the mast target from the commanded angle"));
+        this.failures.push(check(abs(get(e,"camera_pan_rad")-target)<0.02,"the mast settles on the jogged target after release instead of returning"));
         this.done=true;report_verdict(this.failures,"ROVER MISSION SYSTEMS","ROVER_MISSION_SYSTEMS");
     }
 }
