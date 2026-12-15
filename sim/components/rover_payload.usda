@@ -894,7 +894,7 @@ def Xform "RoverPayload" (
     )
     {
         double size = 1.0
-        custom double3 xformOp:translate = (-0.42, 0.1, -0.925)
+        custom double3 xformOp:translate = (-0.444, 0.04, -0.976)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ", "xformOp:scale"]
         custom double3 xformOp:scale = (0.32, 0.08, 0.22)
         custom bool physics:collisionEnabled = false
@@ -907,7 +907,7 @@ def Xform "RoverPayload" (
             double radius = 0.11
             double height = 0.06
             uniform token axis = "Y"
-            custom double3 xformOp:translate = (-0.28, 0.56, -0.18)
+            custom double3 xformOp:translate = (-0.28, 0.53, -0.18)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             custom bool physics:collisionEnabled = false
             custom rel material:binding = </RoverPayload/Looks/Optics>
@@ -919,7 +919,7 @@ def Xform "RoverPayload" (
             double radius = 0.11
             double height = 0.06
             uniform token axis = "Y"
-            custom double3 xformOp:translate = (0.0, 0.56, -0.18)
+            custom double3 xformOp:translate = (0.0, 0.53, -0.18)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             custom bool physics:collisionEnabled = false
             custom rel material:binding = </RoverPayload/Looks/Optics>
@@ -931,7 +931,7 @@ def Xform "RoverPayload" (
             double radius = 0.11
             double height = 0.06
             uniform token axis = "Y"
-            custom double3 xformOp:translate = (0.28, 0.56, -0.18)
+            custom double3 xformOp:translate = (0.28, 0.53, -0.18)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             custom bool physics:collisionEnabled = false
             custom rel material:binding = </RoverPayload/Looks/Optics>
@@ -943,7 +943,7 @@ def Xform "RoverPayload" (
             double radius = 0.11
             double height = 0.06
             uniform token axis = "Y"
-            custom double3 xformOp:translate = (-0.28, 0.56, 0.18)
+            custom double3 xformOp:translate = (-0.28, 0.53, 0.18)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             custom bool physics:collisionEnabled = false
             custom rel material:binding = </RoverPayload/Looks/Optics>
@@ -955,7 +955,7 @@ def Xform "RoverPayload" (
             double radius = 0.11
             double height = 0.06
             uniform token axis = "Y"
-            custom double3 xformOp:translate = (0.0, 0.56, 0.18)
+            custom double3 xformOp:translate = (0.0, 0.53, 0.18)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             custom bool physics:collisionEnabled = false
             custom rel material:binding = </RoverPayload/Looks/Optics>
@@ -967,7 +967,7 @@ def Xform "RoverPayload" (
             double radius = 0.11
             double height = 0.06
             uniform token axis = "Y"
-            custom double3 xformOp:translate = (0.28, 0.56, 0.18)
+            custom double3 xformOp:translate = (0.28, 0.53, 0.18)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             custom bool physics:collisionEnabled = false
             custom rel material:binding = </RoverPayload/Looks/Optics>

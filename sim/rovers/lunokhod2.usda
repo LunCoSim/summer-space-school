@@ -166,7 +166,7 @@ def Xform "Lunokhod2" (
     def Cube "FrontInstrumentPanel"
     {
         double size = 1.0
-        double3 xformOp:translate = (0.0, 0.08, -0.89)
+        double3 xformOp:translate = (0.0, 0.093, -0.896)
         double3 xformOp:scale = (0.52, 0.13, 0.06)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         color3f[] primvars:displayColor = [(0.30000001192092896, 0.28999999165534973, 0.25)]
@@ -187,7 +187,7 @@ def Xform "Lunokhod2" (
         uniform token axis = "Y"
         double radius = 0.035
         double height = 0.18
-        double3 xformOp:translate = (0.0, -0.055, -0.91)
+        double3 xformOp:translate = (0.29, -0.055, -0.901)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         color3f[] primvars:displayColor = [(0.550000011920929, 0.5199999809265137, 0.41999998688697815)]
         bool physics:collisionEnabled = false
@@ -198,7 +198,7 @@ def Xform "Lunokhod2" (
         def Cube "Rail_L"
         {
             double size = 1.0
-            double3 xformOp:translate = (-0.74, -0.31, 0.0)
+            double3 xformOp:translate = (-0.6, -0.31, 0.0)
             double3 xformOp:scale = (0.08, 0.07, 2.04)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             color3f[] primvars:displayColor = [(0.1599999964237213, 0.17000000178813934, 0.18000000715255737)]
@@ -207,7 +207,7 @@ def Xform "Lunokhod2" (
         def Cube "Rail_R"
         {
             double size = 1.0
-            double3 xformOp:translate = (0.74, -0.31, 0.0)
+            double3 xformOp:translate = (0.6, -0.31, 0.0)
             double3 xformOp:scale = (0.08, 0.07, 2.04)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
             color3f[] primvars:displayColor = [(0.1599999964237213, 0.17000000178813934, 0.18000000715255737)]
@@ -217,8 +217,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (-0.74, -0.4, -0.86)
+            double height = 0.26
+            double3 xformOp:translate = (-0.6, -0.4175, -0.86)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -227,8 +227,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (0.74, -0.4, -0.86)
+            double height = 0.26
+            double3 xformOp:translate = (0.6, -0.4175, -0.86)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -237,8 +237,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (-0.74, -0.4, -0.29)
+            double height = 0.26
+            double3 xformOp:translate = (-0.6, -0.4175, -0.29)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -247,8 +247,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (0.74, -0.4, -0.29)
+            double height = 0.26
+            double3 xformOp:translate = (0.6, -0.4175, -0.29)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -257,8 +257,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (-0.74, -0.4, 0.29)
+            double height = 0.26
+            double3 xformOp:translate = (-0.6, -0.4175, 0.29)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -267,8 +267,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (0.74, -0.4, 0.29)
+            double height = 0.26
+            double3 xformOp:translate = (0.6, -0.4175, 0.29)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -277,8 +277,8 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (-0.74, -0.4, 0.86)
+            double height = 0.26
+            double3 xformOp:translate = (-0.6, -0.4175, 0.86)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
@@ -287,95 +287,15 @@ def Xform "Lunokhod2" (
         {
             uniform token axis = "Y"
             double radius = 0.055
-            double height = 0.46
-            double3 xformOp:translate = (0.74, -0.4, 0.86)
+            double height = 0.26
+            double3 xformOp:translate = (0.6, -0.4175, 0.86)
             uniform token[] xformOpOrder = ["xformOp:translate"]
             color3f[] primvars:displayColor = [(0.23000000417232513, 0.23999999463558197, 0.25)]
             bool physics:collisionEnabled = false
         }
-        def Cylinder "Axle_L0"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (-0.8, -0.635, -0.86)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_R0"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (0.8, -0.635, -0.86)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_L1"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (-0.8, -0.635, -0.29)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_R1"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (0.8, -0.635, -0.29)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_L2"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (-0.8, -0.635, 0.29)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_R2"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (0.8, -0.635, 0.29)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_L3"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (-0.8, -0.635, 0.86)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
-        def Cylinder "Axle_R3"
-        {
-            uniform token axis = "X"
-            double radius = 0.045
-            double height = 0.28
-            double3 xformOp:translate = (0.8, -0.635, 0.86)
-            uniform token[] xformOpOrder = ["xformOp:translate"]
-            color3f[] primvars:displayColor = [(0.2800000011920929, 0.28999999165534973, 0.30000001192092896)]
-            bool physics:collisionEnabled = false
-        }
     }
     def Cylinder "Wheel_L0" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -388,9 +308,22 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 0
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_L0.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_L0/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_R0" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -403,9 +336,24 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 1
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_R0.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            custom double3 xformOp:rotateXYZ = (0.0, 180.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_R0/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_L1" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -418,9 +366,22 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 2
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_L1.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_L1/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_R1" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -433,9 +394,24 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 3
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_R1.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            custom double3 xformOp:rotateXYZ = (0.0, 180.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_R1/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_L2" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -448,9 +424,22 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 4
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_L2.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_L2/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_R2" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -463,9 +452,24 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 5
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_R2.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            custom double3 xformOp:rotateXYZ = (0.0, 180.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_R2/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_L3" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -478,9 +482,22 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 6
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_L3.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_L3/TireLook>
+            }
+        }
     }
     def Cylinder "Wheel_R3" (
-        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI"]
+        prepend apiSchemas = ["PhysxVehicleWheelAttachmentAPI", "PhysxVehicleWheelAPI", "VisibilityAPI"]
         prepend references = [@lunco://components/mobility/wheel.usda@</Wheel>, @lunco://components/mobility/suspensions/standard.usda@</Suspension>]
     )
     {
@@ -493,6 +510,21 @@ def Xform "Lunokhod2" (
         int physxVehicleWheelAttachment:index = 7
         double inputs:drive
         double inputs:drive.connect = </Lunokhod2/Shaft_R3.outputs:torque>
+        uniform token purpose = "proxy"
+        uniform token proxyVisibility = "invisible"
+        def Xform "Assembly" (
+            prepend references = @../components/wheel_assembly.usda@</WheelAssembly>
+        )
+        {
+            custom double3 xformOp:rotateXYZ = (0.0, 180.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            over "Tread" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                custom rel material:binding = </Lunokhod2/Wheel_R3/TireLook>
+            }
+        }
     }
     def Xform "Motor_L0" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -509,6 +541,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_L0.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_R0" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -525,6 +561,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_R0.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_L1" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -541,6 +581,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_L1.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_R1" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -557,6 +601,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_R1.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_L2" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -573,6 +621,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_L2.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_R2" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -589,6 +641,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_R2.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_L3" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -605,6 +661,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_L3.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_left>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Motor_R3" (
         prepend references = @lunco://components/mobility/motor.usda@</Motor>
@@ -621,6 +681,10 @@ def Xform "Lunokhod2" (
         double inputs:speed.connect = </Lunokhod2/Gearbox_R3.outputs:speed_a>
         double inputs:demand
         double inputs:demand.connect = </Lunokhod2/Electrical.inputs:drive_right>
+        over "Body"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "TorqueSource_L0" (
         prepend references = @lunco://components/mobility/torque.usda@</Torque>
@@ -925,6 +989,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L0.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_L0.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_R0" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -940,6 +1008,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R0.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_R0.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_L1" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -955,6 +1027,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L1.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_L1.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_R1" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -970,6 +1046,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R1.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_R1.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_L2" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -985,6 +1065,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L2.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_L2.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_R2" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -1000,6 +1084,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R2.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_R2.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_L3" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -1015,6 +1103,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_L3.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_L3.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     def Xform "Gearbox_R3" (
         prepend references = @lunco://components/mobility/gearbox.usda@</Gearbox>
@@ -1030,6 +1122,10 @@ def Xform "Lunokhod2" (
         token connectors:flange_a.connect = </Lunokhod2/TorqueSource_R3.connectors:flange>
         custom token connectors:flange_b
         token connectors:flange_b.connect = </Lunokhod2/Shaft_R3.connectors:flange>
+        over "Housing"
+        {
+            token visibility = "invisible"
+        }
     }
     over "EPS"
     {

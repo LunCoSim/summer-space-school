@@ -49,55 +49,50 @@ fn station_failures(side, sign, i, rail_pos, rail_half, tolerance) {
     let z = [-0.86, -0.29, 0.29, 0.86][i];
     let suffix = side + ("" + i);
     let strut = "/Lunokhod2Physics/Rover/SuspensionMounts/Strut_" + suffix;
-    let axle = "/Lunokhod2Physics/Rover/SuspensionMounts/Axle_" + suffix;
     let wheel = "/Lunokhod2Physics/Rover/Wheel_" + suffix;
+    let assembly = wheel + "/Assembly";
+    let housing = assembly + "/MotorHousing";
+    let motor = "/Lunokhod2Physics/Rover/Motor_" + suffix;
+    let reducer = "/Lunokhod2Physics/Rover/Gearbox_" + suffix;
     let strut_pos = usd_attr(strut, "xformOp:translate");
     let strut_height = usd_attr(strut, "height");
-    let axle_pos = usd_attr(axle, "xformOp:translate");
-    let axle_radius = usd_attr(axle, "radius");
     let wheel_pos = usd_attr(wheel, "xformOp:translate");
-    let wheel_radius = usd_attr(wheel, "radius");
-
-    let strut_expected = [sign * 0.74, -0.40, z];
-    let strut_aligned = near_vec3(strut_pos, strut_expected, 0.001);
-    failures.push(t_true(strut_aligned, strut + " is not aligned under its rail"));
-    let strut_spans = false;
-    if strut_height != () { strut_spans = (strut_height - 0.46).abs() <= 0.001; }
-    failures.push(t_true(strut_spans, strut + " does not span rail to axle"));
-
-    let axle_expected = [sign * 0.80, -0.635, z];
-    let axle_aligned = near_vec3(axle_pos, axle_expected, 0.001);
-    failures.push(t_true(axle_aligned, axle + " is not aligned with its wheel"));
-    let wheel_expected = [sign * 0.80, -0.635, z];
-    let wheel_aligned = near_vec3(wheel_pos, wheel_expected, 0.001);
-    failures.push(t_true(wheel_aligned, wheel + " is not aligned with its axle"));
-
-    let rail_strut_ready = rail_pos != () && strut_pos != ();
-    rail_strut_ready = rail_strut_ready && strut_height != ();
-    if rail_strut_ready {
-        let strut_half = [0.055, 0.23, 0.055];
-        let strut_rail_mounted = boxes_touch(strut_pos, strut_half, rail_pos, rail_half, tolerance);
-        failures.push(t_true(strut_rail_mounted, strut + " has an air gap at the rail"));
+    let motor_pos = usd_attr(motor, "xformOp:translate");
+    let motor_radius = usd_attr(housing, "radius");
+    let aligned = near_vec3(strut_pos, [sign * 0.60, -0.4175, z], 0.001);
+    failures.push(t_true(aligned, strut + " is not aligned under its rail"));
+    let centered = near_vec3(wheel_pos, [sign * 0.80, -0.635, z], 0.001);
+    failures.push(t_true(centered, wheel + " axle position drifted"));
+    // Rest offsets come from USD. The render group already carries suspension
+    // travel when the live attachment test samples its world-space pose.
+    let offset = usd_attr(housing, "xformOp:translate");
+    let rotation = usd_attr(assembly, "xformOp:rotateXYZ");
+    let inboard = if side == "L" { rotation == () } else {
+        near_vec3(rotation, [0.0, 180.0, 0.0], 0.001)
+    };
+    let registered = centered && inboard && near_vec3(offset, [0.22, 0.0, 0.0], 0.001);
+    if registered {
+        let expected = [wheel_pos[0] - sign * offset[0], wheel_pos[1], wheel_pos[2]];
+        registered = near_vec3(motor_pos, expected, 0.001);
     }
-
-    let strut_axle_ready = strut_pos != () && axle_pos != ();
-    strut_axle_ready = strut_axle_ready && strut_height != ();
-    strut_axle_ready = strut_axle_ready && axle_radius != ();
-    if strut_axle_ready {
-        let strut_half = [0.055, 0.23, 0.055];
-        let axle_half = [0.14, 0.045, 0.045];
-        let strut_axle_mounted = boxes_touch(strut_pos, strut_half, axle_pos, axle_half, tolerance);
-        failures.push(t_true(strut_axle_mounted, strut + " has an air gap at the axle"));
-    }
-
-    let axle_wheel_ready = axle_pos != () && wheel_pos != ();
-    axle_wheel_ready = axle_wheel_ready && axle_radius != ();
-    axle_wheel_ready = axle_wheel_ready && wheel_radius != ();
-    if axle_wheel_ready {
-        let axle_half = [0.14, 0.045, 0.045];
-        let wheel_half = [0.10, 0.255, 0.255];
-        let axle_wheel_mounted = boxes_touch(axle_pos, axle_half, wheel_pos, wheel_half, tolerance);
-        failures.push(t_true(axle_wheel_mounted, axle + " has an air gap at the wheel hub"));
+    failures.push(t_true(registered, housing + " must align with its drive at rest"));
+    let render_group = usd_attr(assembly, "purpose") == "render";
+    render_group = render_group && usd_attr(wheel, "proxyVisibility") == "invisible";
+    render_group = render_group && usd_attr(motor + "/Body", "visibility") == "invisible";
+    render_group = render_group && usd_attr(reducer + "/Housing", "visibility") == "invisible";
+    failures.push(t_true(render_group, wheel + " needs one moving render group"));
+    let tire_ok = usd_attr(assembly + "/Tread", "radius") == usd_attr(wheel, "radius");
+    failures.push(t_true(tire_ok, wheel + " tire must match the rolling radius"));
+    let complete = aligned && motor_pos != () && rail_pos != ();
+    complete = complete && strut_height != () && motor_radius != ();
+    if complete {
+        let half = [0.055, strut_height * 0.5, 0.055];
+        let mounted = boxes_touch(strut_pos, half, rail_pos, rail_half, tolerance);
+        let motor_half = [0.07, motor_radius, motor_radius];
+        mounted = mounted && boxes_touch(strut_pos, half, motor_pos, motor_half, tolerance);
+        failures.push(t_true(mounted, strut + " must bridge rail and housing"));
+    } else {
+        failures.push(strut + " missing carrier geometry");
     }
     failures
 }
@@ -115,7 +110,7 @@ fn side_failures(side, sign, origin, chassis_half, tolerance) {
     }
     let rail_shape = near_vec3(rail_scale, [0.08, 0.07, 2.04], 0.001);
     failures.push(t_true(rail_shape, rail + " does not span every wheel station"));
-    let rail_expected = [sign * 0.74, -0.31, 0.0];
+    let rail_expected = [sign * 0.60, -0.31, 0.0];
     let rail_aligned = near_vec3(rail_pos, rail_expected, 0.001);
     failures.push(t_true(rail_aligned, rail + " is not at the hull-side carrier station"));
     if rail_pos != () && rail_scale != () {
@@ -401,6 +396,18 @@ fn verdict(s) {
                 missing_msg += ": attachment endpoint missing";
                 fails.push(missing_msg);
                 continue;
+            }
+            let hub = find_or_none(wheel + "/Assembly");
+            let housing = find_or_none(wheel + "/Assembly/MotorHousing");
+            let case_entity = find_or_none(wheel + "/Assembly/ReductionCase");
+            if hub == () || housing == () || case_entity == () {
+                fails.push(wheel + " moving drive assembly missing");
+            } else {
+                let moving_gap = distance(world_pos(hub), world_pos(housing));
+                let reducer_gap = distance(world_pos(hub), world_pos(case_entity));
+                let connected = moving_gap != () && (moving_gap - 0.22).abs() < 0.001;
+                connected = connected && reducer_gap != () && (reducer_gap - 0.125).abs() < 0.001;
+                fails.push(t_true(connected, wheel + " drive case separated under load"));
             }
             let motor_gap = distance(world_pos(a), world_pos(b));
             let wheel_gap = distance(world_pos(b), world_pos(c));
