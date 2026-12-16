@@ -161,6 +161,7 @@ def Xform "Traverse" (
     }
     def Scope "Navigation" (
         doc = "Plan view with the mouse, 3D view (C), driving and sending the rover (lunco://scenarios/twin_navigation.rhai). The box is the 1000 x 1000 m Apollo 15 traverse."
+        prepend apiSchemas = ["LunCoNavigationAPI"]
     )
     {
         double3 lunco:navigation:boundsMin = (-500.0, -2100.0, -500.0)
@@ -170,6 +171,7 @@ def Xform "Traverse" (
         double lunco:navigation:maxDistance = 900.0
         double lunco:navigation:sendThrottle = 0.6
         double lunco:navigation:arriveRadius = 2.0
+        rel lunco:navigation:focus = </Traverse/Rover>
         def Scope "Program" (
             prepend apiSchemas = ["LunCoProgramAPI", "LunCoUiSchemaAPI"]
         )
