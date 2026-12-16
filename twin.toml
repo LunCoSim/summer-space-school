@@ -2,6 +2,9 @@ name = "SummerSpaceSchool"
 description = "Summer space school — Apollo 15 (Hadley Rille) traverse site on real LROC NAC DEM terrain."
 version = "0.1.0"
 
+[documents]
+runtime_ui = "ui/runtime_surfaces.json"
+
 [usd]
 default_scene = "sim/scenes/rover_workshop.usda"
 scenes = [
