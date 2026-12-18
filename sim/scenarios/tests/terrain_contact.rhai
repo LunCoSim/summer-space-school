@@ -2,7 +2,20 @@
 // Native contact must retain the same centimetre-scale relief as the oracle.
 fn simulation_dependencies(me, ctx) {
     #{modelica_entities: [], entity_reads: [find_path("/Traverse/Rover"), find_path("/Traverse/Terrain")],
-      entity_writes: [], query_reads: ["QueryEntity", "TerrainHeight", "Raycast"], required_inputs: []}
+      entity_writes: [], query_reads: ["QueryEntity", "QueryUsdPrim", "TerrainHeight", "Raycast"], required_inputs: []}
+}
+
+// Probe the centre, edge midpoints and corners of the upright station pad.
+fn pad_seated() {
+    let pad = query("QueryUsdPrim", #{path: "/Traverse/Base/FootPad", geometry_bounds: true}).geometry_bounds;
+    if pad == () { return false; }
+    for x in [pad.min[0], pad.center[0], pad.max[0]] {
+        for z in [pad.min[2], pad.center[2], pad.max[2]] {
+            let ground = query("TerrainHeight", #{x: x, z: z}).height;
+            if ground == () || ground < pad.min[1] || ground >= pad.max[1] { return false; }
+        }
+    }
+    true
 }
 
 fn on_start(me, ctx) { this.done = false; }
@@ -34,6 +47,7 @@ fn on_tick(me, ctx) {
     print("TERRAIN CONTACT: samples=" + hits + ", maximum error (m)=" + worst);
     this.done = true;
     report_verdict([
+        t_true(pad_seated(), "Base Camp footing meets the slope with its top face clear"),
         t_true(hits == 441, "native terrain covers the complete near-rover probe patch"),
         t_true(worst < 0.01, "native contacts retain sub-DEM crater relief within 10 mm"),
         t_true(!short.hit, "a ray ending above the terrain does not fabricate contact")

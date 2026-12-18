@@ -82,7 +82,7 @@ def Xform "Traverse" (
             }
             over "Base"
             {
-                double3 xformOp:translate = (-395.0, -1918.687, -395.0)
+                double3 xformOp:translate = (-395.0, -1918.87, -395.0)
             }
             def Scope "Route" (
                 prepend references = @../routes/apollo15_route.usda@</Route>
