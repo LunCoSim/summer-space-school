@@ -18,60 +18,30 @@ def Xform "Traverse" (
             bool lunco:billboard = true
             string lunco:billboard:text = "W0 · START"
             float lunco:billboard:fadeEnd = 2000.0
-            over "Dome"
-            {
-                token visibility = "inherited"
-                double radius = 0.35
-                double3 xformOp:translate = (0.0, 0.35, 0.0)
-            }
         }
         over "W1"
         {
             bool lunco:billboard = true
             string lunco:billboard:text = "W1 · RIDGE"
             float lunco:billboard:fadeEnd = 2000.0
-            over "Dome"
-            {
-                token visibility = "inherited"
-                double radius = 0.35
-                double3 xformOp:translate = (0.0, 0.35, 0.0)
-            }
         }
         over "W2"
         {
             bool lunco:billboard = true
             string lunco:billboard:text = "W2 · SURVEY"
             float lunco:billboard:fadeEnd = 2000.0
-            over "Dome"
-            {
-                token visibility = "inherited"
-                double radius = 0.35
-                double3 xformOp:translate = (0.0, 0.35, 0.0)
-            }
         }
         over "W3"
         {
             bool lunco:billboard = true
             string lunco:billboard:text = "W3 · RETURN"
             float lunco:billboard:fadeEnd = 2000.0
-            over "Dome"
-            {
-                token visibility = "inherited"
-                double radius = 0.35
-                double3 xformOp:translate = (0.0, 0.35, 0.0)
-            }
         }
         over "W4"
         {
             bool lunco:billboard = true
             string lunco:billboard:text = "W4 · DESTINATION"
             float lunco:billboard:fadeEnd = 2000.0
-            over "Dome"
-            {
-                token visibility = "inherited"
-                double radius = 0.35
-                double3 xformOp:translate = (0.0, 0.35, 0.0)
-            }
         }
     }
     over "Rover" (
