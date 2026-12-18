@@ -3,7 +3,10 @@ fn simulation_dependencies(me, ctx) {
     let rover=find_path("/Traverse/Rover");
     let reads = [root,rover];
     for part in vessel_descendants(rover) {reads.push(part);}
-    for part in vessel_descendants(root) { reads.push(part); }
+    // Name the stage entities a lesson reads: the whole stage is far larger
+    // than one vessel_descendants walk admits.
+    for path in ["/Traverse/Base", "/Traverse/POI"] { reads.push(find_path(path)); }
+    for part in vessel_descendants(find_path("/Traverse/Route")) { reads.push(part); }
     #{modelica_entities: [find_path("/Traverse/Rover"), find_path("/Traverse/Rover/Electrical")],
       entity_reads: reads, entity_writes: [find_path("/Traverse/Rover")],
       query_reads: ["TerrainHeight", "Links"], required_inputs: []}
