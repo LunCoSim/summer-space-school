@@ -1017,8 +1017,8 @@ def Xform "RoverPayload" (
     def Cube "MastBracket"
     {
         double size = 1.0
-        custom double3 xformOp:translate = (0.0, 0.27, -1.02)
-        custom double3 xformOp:scale = (0.18, 0.09, 0.46)
+        custom double3 xformOp:translate = (0.0, 0.25, -1.045)
+        custom double3 xformOp:scale = (0.18, 0.09, 0.51)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         custom bool physics:collisionEnabled = false
         color3f[] primvars:displayColor = [(0.3199999928474426, 0.3400000035762787, 0.36000001430511475)]
@@ -1026,10 +1026,37 @@ def Xform "RoverPayload" (
     def Cube "AntennaBracket"
     {
         double size = 1.0
-        custom double3 xformOp:translate = (-0.35, 0.24, 1.04)
-        custom double3 xformOp:scale = (0.2, 0.1, 0.44)
+        custom double3 xformOp:translate = (-0.42, 0.22, 1.06)
+        custom double3 xformOp:scale = (0.08, 0.08, 0.5)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         custom bool physics:collisionEnabled = false
         color3f[] primvars:displayColor = [(0.3199999928474426, 0.3400000035762787, 0.36000001430511475)]
+    }
+    def Cube "RadioShelf"
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.42, 0.015, 0.953)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom double3 xformOp:scale = (0.16, 0.03, 0.174)
+        color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
+        custom bool physics:collisionEnabled = false
+    }
+    def Cube "PanelRailL"
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (-0.55, 0.29, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom double3 xformOp:scale = (0.06, 0.01, 1.5)
+        color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
+        custom bool physics:collisionEnabled = false
+    }
+    def Cube "PanelRailR"
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.55, 0.29, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom double3 xformOp:scale = (0.06, 0.01, 1.5)
+        color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
+        custom bool physics:collisionEnabled = false
     }
 }

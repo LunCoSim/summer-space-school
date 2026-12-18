@@ -32,7 +32,7 @@ def Xform "SchoolSkidRover" (
     def Cube "SideRailL"
     {
         double size = 1.0
-        custom double3 xformOp:translate = (-1.025, -0.06, 0.0)
+        custom double3 xformOp:translate = (-1.0175, -0.06, 0.0)
         custom double3 xformOp:scale = (0.035, 0.08, 3.1)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
@@ -41,7 +41,7 @@ def Xform "SchoolSkidRover" (
     def Cube "SideRailR"
     {
         double size = 1.0
-        custom double3 xformOp:translate = (1.025, -0.06, 0.0)
+        custom double3 xformOp:translate = (1.0175, -0.06, 0.0)
         custom double3 xformOp:scale = (0.035, 0.08, 3.1)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
@@ -50,9 +50,30 @@ def Xform "SchoolSkidRover" (
     def Cube "RearAntennaBracket"
     {
         double size = 1.0
-        custom double3 xformOp:translate = (0.0, 0.11, 1.8)
-        custom double3 xformOp:scale = (0.32, 0.08, 0.8)
+        custom double3 xformOp:translate = (0.0, 0.11, 1.945)
+        custom double3 xformOp:scale = (0.32, 0.08, 0.51)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
+        custom bool physics:collisionEnabled = false
+    }
+    over "Headlight_L"
+    {
+        double3 xformOp:translate = (-0.78, 0.075, -1.84)
+    }
+    over "Headlight_R"
+    {
+        double3 xformOp:translate = (0.78, 0.075, -1.84)
+    }
+    over "WifiRadio"
+    {
+        double3 xformOp:translate = (0.59, 0.663, 1.84)
+    }
+    def Cube "RadioFoot"
+    {
+        double size = 1.0
+        custom double3 xformOp:translate = (0.59, 0.115, 1.79)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        custom double3 xformOp:scale = (0.18, 0.07, 0.25)
         color3f[] primvars:displayColor = [(0.2199999988079071, 0.23999999463558197, 0.27000001072883606)]
         custom bool physics:collisionEnabled = false
     }
