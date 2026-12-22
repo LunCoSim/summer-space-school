@@ -36,4 +36,4 @@ verdict_channel = "LUNOKHOD2_PHYSICS"
 
 [requires]
 engine = "0.6.0-dev"
-"modelica.LunCo" = "1.0.0"
+"modelica.LunCo" = "2.0.0"
