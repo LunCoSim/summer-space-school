@@ -102,7 +102,7 @@ api_command() {
 wait_for_lesson_start() {
     local lesson="$1"
     for _ in $(seq 1 240); do
-        if rg -q "name=school.lesson.started.*String\(\"${lesson}\"\)" "${LOG_FILE}"; then
+        if rg -q "name=school.lesson.started.*data=\"${lesson}\"" "${LOG_FILE}"; then
             return 0
         fi
         sleep 0.25
@@ -115,6 +115,7 @@ assert_no_runtime_errors() {
     if rg -n \
         -e '\[rhai\].*(ERROR|Error|error)' \
         -e 'ERROR.*\[rhai\]' \
+        -e 'ERROR.*\[scenario\]' \
         -e 'TUTORIAL_FAILED' \
         -e 'unknown id' \
         -e 'no lesson source' \
